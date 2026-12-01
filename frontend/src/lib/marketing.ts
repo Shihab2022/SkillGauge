@@ -56,29 +56,29 @@ export interface LandingStat {
 /** Verified capability numbers across the SkillGauge platform. */
 export const LANDING_STATS: LandingStat[] = [
   {
-    value: "1,000+",
+    value: "1,140+",
     label: "Curated Practice Problems",
-    hint: "DSA, frontend, backend & SQL with visible and hidden test cases",
+    hint: "Hand-authored & generated DSA, SQL & full-stack tasks with hidden test cases",
+  },
+  {
+    value: "1,195",
+    label: "Certification Exam MCQs",
+    hint: "9 technology banks: JS, TS, Python, React, Next.js, HTML, CSS, SQL & DevOps",
   },
   {
     value: "10 Runtimes",
     label: "In-Browser Compiler",
-    hint: "JS, TS, Python WASM, SQLite WASM, Go, Java, React + MUI",
+    hint: "JS, TS, Python WASM, SQLite WASM, Go, Java, HTML/CSS, Tailwind & React MUI",
   },
   {
     value: "AI Proctoring",
-    label: "Video Interviews",
-    hint: "Multi-face, phone, voice & tab defocus infraction telemetry",
+    label: "Exams & Video Interviews",
+    hint: "Webcam HUD, multi-face, phone, voice, snapshot evidence & tab telemetry",
   },
   {
     value: "0–100 ATS",
-    label: "Deterministic Resume Score",
-    hint: "6-pillar evaluation rubric & Job Description keyword gap match",
-  },
-  {
-    value: "100% Server",
-    label: "Authoritative Clock",
-    hint: "Zero client clock drift, auto-submit & multi-session lock",
+    label: "Resume Suite & Ashby ATS",
+    hint: "20 templates, 6-pillar scoring, JD keyword gap & custom job application forms",
   },
 ];
 
@@ -551,12 +551,17 @@ export const LANDING_FAQ: LandingFaq[] = [
   {
     question: "How does anti-cheating and proctoring work on technical exams?",
     answer:
-      "SkillGauge uses a server-authoritative clock where attempt durations are strictly calculated against database timestamps, completely eliminating client clock manipulation. Real-time telemetry records tab switches, window blur, fullscreen exits, copy-paste attempts, and concurrent multi-device logins. Recruiters receive an infraction timeline and calculated risk score with every completed attempt.",
+      "SkillGauge uses a server-authoritative clock where attempt durations are strictly calculated against database timestamps, completely eliminating client clock manipulation. Real-time telemetry records tab switches, window blur, fullscreen exits, copy-paste attempts, and concurrent multi-device logins, while optional AI webcam and microphone proctoring (with admin-governed toggles) monitors face presence during timed assessments. Recruiters receive an infraction timeline and calculated risk score with every completed attempt.",
+  },
+  {
+    question: "How do the Ashby-style Job Board and Branded Career Pages work?",
+    answer:
+      "Companies can publish engineering roles with formatted Markdown descriptions, salary bands, and custom screening questions (text, number, select, boolean, URL) on the global /jobs board and on dedicated /careers/[companySlug] pages. Candidates apply in seconds and track status updates from /candidate/applications, while recruiters manage stages from Applied to Hired and invite applicants directly into coding assessments or AI video interviews.",
   },
   {
     question: "Is SkillGauge free for individual developers, and how do teams pay?",
     answer:
-      "Yes, SkillGauge is 100% free for individual developers: you can practice problems, use the 10-language compiler, take standardized certification exams, and build ATS resumes without paying a cent. Companies purchase transparent credit packages: each invited candidate consumes one credit from the company balance, meaning teams only pay per candidate evaluated instead of expensive per-seat subscriptions.",
+      "Yes, SkillGauge is 100% free for individual developers: you can practice 1,146+ problems, use the 10-language compiler, take 9 standardized certification exams, apply to jobs, and build ATS resumes without paying a cent. Companies purchase transparent credit packages via SSLCommerz with an auditable CreditTransaction ledger and idempotent IPN webhook — paying per candidate evaluated instead of bloated per-seat subscriptions.",
   },
 ];
 
@@ -600,7 +605,287 @@ export const LANDING_FOOTER_GROUPS: LandingFooterGroup[] = [
       { label: "Company Registration", href: "/register/company" },
       { label: "Account Sign In", href: "/login" },
       { label: "Platform Overview", href: "/#features" },
+      { label: "All Implemented Features", href: "/#all-features" },
       { label: "Frequently Asked Questions", href: "/#faq" },
     ],
+  },
+];
+
+/* ------------------------------------------- complete implemented modules */
+
+export type FeatureModuleCategory = "b2c" | "b2b" | "platform";
+
+export interface ImplementedFeatureModule {
+  id: string;
+  number: string;
+  category: FeatureModuleCategory;
+  categoryLabel: string;
+  title: string;
+  summary: string;
+  highlights: string[];
+  techTag: string;
+  routeHint: string;
+  href: string;
+  ctaLabel: string;
+  icon: string;
+  tone: BadgeTone;
+}
+
+/**
+ * Exhaustive inventory of every production module implemented across SkillGauge
+ * (frontend Next.js App Router + backend Express 5 / Prisma 7 REST API).
+ */
+export const IMPLEMENTED_FEATURE_MODULES: ImplementedFeatureModule[] = [
+  {
+    id: "practice-arena",
+    number: "01",
+    category: "b2c",
+    categoryLabel: "B2C · Developers",
+    title: "Practice Arena (1,146+ Problems)",
+    summary:
+      "LeetCode-caliber coding drills combining 110 hand-authored challenges and 1,036 generated algorithmic sets with Monaco Editor.",
+    highlights: [
+      "Easy, Medium & Hard tiers with topic tags & search",
+      "Visible example cases + hidden validation test suites",
+      "In-browser JS, TS & Pyodide Python execution",
+      "Progressive hints & topic playbooks",
+    ],
+    techTag: "Monaco + Pyodide",
+    routeHint: "/practice",
+    href: "/practice",
+    ctaLabel: "Open Practice Arena",
+    icon: "Code2",
+    tone: "green",
+  },
+  {
+    id: "online-compiler",
+    number: "02",
+    category: "b2c",
+    categoryLabel: "B2C · Developers",
+    title: "10-Language Browser Compiler & REPL",
+    summary:
+      "Zero-install developer scratchpad running scripting, systems, database, and live web UI runtimes directly in the browser or remote sandbox.",
+    highlights: [
+      "Dedicated Web Worker sandbox for JavaScript & TypeScript",
+      "Full CPython via Pyodide WASM & SQLite WASM tables",
+      "Live iframe preview for HTML, CSS, Tailwind & React + MUI",
+      "Remote sandbox proxy for Go & Java with STDIN support",
+    ],
+    techTag: "WASM + Web Workers",
+    routeHint: "/playground",
+    href: "/playground",
+    ctaLabel: "Launch Compiler",
+    icon: "Terminal",
+    tone: "indigo",
+  },
+  {
+    id: "tech-exams",
+    number: "03",
+    category: "b2c",
+    categoryLabel: "B2C · Certification",
+    title: "9 Standardized Technology Exam Banks",
+    summary:
+      "Timed, auto-graded certification papers drawn from 1,195 curated MCQs across frontend, backend, database, and DevOps stacks.",
+    highlights: [
+      "Banks for JS, TS, Python, React, Next.js, HTML, CSS, SQL & DevOps",
+      "Per-attempt question & option randomization",
+      "Enforced countdown clock with automatic grading",
+      "Verifiable digital scorecards & topic breakdowns",
+    ],
+    techTag: "1,195 Bank MCQs",
+    routeHint: "/exams",
+    href: "/exams",
+    ctaLabel: "Take an Exam",
+    icon: "Award",
+    tone: "amber",
+  },
+  {
+    id: "resume-ats-suite",
+    number: "04",
+    category: "b2c",
+    categoryLabel: "B2C · Guest Mode",
+    title: "Visual Resume Builder & 0–100 ATS Analyzer",
+    summary:
+      "Author ATS-parseable resumes with 20 templates, immutable version snapshots, public sharing links, and deterministic JD keyword matching.",
+    highlights: [
+      "20 templates across 10 categories with print-ready A4 PDF",
+      "Deterministic 6-pillar 0–100 ATS score & JD gap analysis",
+      "Immutable resume versions, URL/file JD intake & AI assist",
+      "Public share links (/resumes/shared/:slug) & zero-login Guest Mode",
+    ],
+    techTag: "6-Pillar Rubric",
+    routeHint: "/resume-builder",
+    href: "/resume-builder",
+    ctaLabel: "Build ATS Resume",
+    icon: "FileText",
+    tone: "blue",
+  },
+  {
+    id: "competitions",
+    number: "05",
+    category: "b2c",
+    categoryLabel: "B2C & Campus",
+    title: "Coding Competitions & Live Leaderboards",
+    summary:
+      "Time-boxed contests and hackathons with synchronized papers, custom recruiter question banks, and automated tie-broken rankings.",
+    highlights: [
+      "Configurable duration, open windows, pass marks & rules",
+      "Build papers from shared banks or custom company problems",
+      "Real-time leaderboard ranked by points & earliest solve",
+      "Dedicated result scorecards per competition entry",
+    ],
+    techTag: "Live Rankings",
+    routeHint: "/competitions",
+    href: "/competitions",
+    ctaLabel: "Browse Competitions",
+    icon: "Trophy",
+    tone: "red",
+  },
+  {
+    id: "ashby-jobs",
+    number: "06",
+    category: "b2c",
+    categoryLabel: "B2C & B2B · ATS",
+    title: "Ashby-Style Job Board & Branded Career Pages",
+    summary:
+      "Public tech job board and per-company career portals featuring formatted descriptions, custom screening fields, and full ATS pipelines.",
+    highlights: [
+      "Global board (/jobs) + company career pages (/careers/[slug])",
+      "Markdown headings/bullets + custom select, boolean & URL fields",
+      "Candidate application tracker (/candidate/applications)",
+      "One-click invite from applicant to assessment or AI interview",
+    ],
+    techTag: "Ashby-Grade ATS",
+    routeHint: "/jobs",
+    href: "/jobs",
+    ctaLabel: "Explore Job Board",
+    icon: "Briefcase",
+    tone: "violet",
+  },
+  {
+    id: "assessment-engine",
+    number: "07",
+    category: "b2b",
+    categoryLabel: "B2B · Assessments",
+    title: "Multi-Format Assessments & Evaluation Queue",
+    summary:
+      "Author Coding, MCQ, and Written assessments with dual-layer test cases, governed lifecycles, templates, and hybrid manual grading.",
+    highlights: [
+      "Coding, MCQ & subjective Written problem authoring",
+      "Lifecycle state machine: Draft → Published → Active → Closed → Archived",
+      "4 access policies: Public, Private, Invitation-Only & Access Code",
+      "Auto-grading + recruiter Written review queue with score recalculation",
+    ],
+    techTag: "Hybrid Grading",
+    routeHint: "/recruiter/assessments",
+    href: "/recruiter/assessments",
+    ctaLabel: "Explore Assessments",
+    icon: "ClipboardList",
+    tone: "indigo",
+  },
+  {
+    id: "ai-video-interviews",
+    number: "08",
+    category: "b2b",
+    categoryLabel: "B2B · AI Screening",
+    title: "Proctored Asynchronous AI Video Interviews",
+    summary:
+      "Browser-based webcam and microphone interview rooms with dynamic question banks, computer vision violation detection, and AI rubric scoring.",
+    highlights: [
+      "Zero-install room (/interview/[token]) with per-question timers & hints",
+      "Detects multiple faces, missing face, phones, extra voices & tab blur",
+      "Captures timestamped JPEG evidence snapshots + critical termination",
+      "AI transcript grading with STRONG_HIRE to NO_HIRE verdicts",
+    ],
+    techTag: "Vision + Rubric AI",
+    routeHint: "/recruiter/interviews",
+    href: "/recruiter/interviews",
+    ctaLabel: "Explore AI Interviews",
+    icon: "Video",
+    tone: "violet",
+  },
+  {
+    id: "recruiter-pipeline",
+    number: "09",
+    category: "b2b",
+    categoryLabel: "B2B · Hiring Ops",
+    title: "Candidate Pipeline, Invites, Notes & CSV Reports",
+    summary:
+      "Manage end-to-end hiring from single-use email invitations to collaborative recruiter notes, skill scorecards, and Redis-cached analytics.",
+    highlights: [
+      "Single-use token exam invitations & automatic result emails",
+      "Pipeline stages: Invited → Started → Completed → Shortlisted → Hired",
+      "Shared or private recruiter notes & in-app Notification Bell",
+      "Percentile ranks, skill breakdowns & one-click CSV report export",
+    ],
+    techTag: "Analytics + CSV",
+    routeHint: "/recruiter/candidates",
+    href: "/recruiter/candidates",
+    ctaLabel: "View Recruiter Suite",
+    icon: "BarChart3",
+    tone: "blue",
+  },
+  {
+    id: "anti-cheat-telemetry",
+    number: "10",
+    category: "platform",
+    categoryLabel: "Security · Integrity",
+    title: "Server Clock, Live Webcam HUD & Anti-Cheat",
+    summary:
+      "Multi-layered integrity engine pairing tamper-proof database timers and browser telemetry with an optional live webcam/mic Proctor HUD.",
+    highlights: [
+      "Server-authoritative clock with 0ms drift & auto-submit on expiry",
+      "Tab switch, window blur, fullscreen exit & copy-paste telemetry",
+      "Concurrent multi-session / IP lock (AttemptSession)",
+      "Live webcam & audio Proctor HUD on timed assessments",
+    ],
+    techTag: "5-Layer Proctoring",
+    routeHint: "/#proctoring",
+    href: "#proctoring",
+    ctaLabel: "See Telemetry Console",
+    icon: "ShieldCheck",
+    tone: "red",
+  },
+  {
+    id: "auth-teams-billing",
+    number: "11",
+    category: "platform",
+    categoryLabel: "Platform · Billing",
+    title: "RBAC Auth, Join Codes & SSLCommerz Wallet",
+    summary:
+      "Enterprise identity and pay-per-candidate billing with 4 RBAC roles, company join codes, team seats, and idempotent payment webhooks.",
+    highlights: [
+      "4 RBAC roles (Candidate, Recruiter, Company, Admin) + dual-JWT rotation",
+      "Friendly company join codes (e.g. TECHCOR-4F2A19) & seat roles",
+      "Prepaid credit wallet & full CreditTransaction audit ledger",
+      "SSLCommerz checkout integration with idempotent IPN webhook",
+    ],
+    techTag: "RBAC + SSLCommerz",
+    routeHint: "/register/company",
+    href: "/register/company",
+    ctaLabel: "Create Company Workspace",
+    icon: "CreditCard",
+    tone: "green",
+  },
+  {
+    id: "admin-governance",
+    number: "12",
+    category: "platform",
+    categoryLabel: "Admin · Governance",
+    title: "Admin Control Center, Moderation & Audit Logs",
+    summary:
+      "Central system oversight for platform revenue, user moderation, AI proctoring switches, IP security signals, and immutable audit trails.",
+    highlights: [
+      "Platform-wide stats for revenue, users, companies & assessments",
+      "User suspension, activation, soft deletion & role reassignment",
+      "Admin AI proctoring toggles per assessment + problem oversight",
+      "IP security monitor & immutable AuditLog with actor/diff metadata",
+    ],
+    techTag: "Audit Governance",
+    routeHint: "/admin/dashboard",
+    href: "/admin/dashboard",
+    ctaLabel: "Open Admin Portal",
+    icon: "Lock",
+    tone: "slate",
   },
 ];

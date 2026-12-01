@@ -20,7 +20,6 @@ import {
   Terminal,
   Timer,
   Trophy,
-  Video,
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
@@ -29,6 +28,7 @@ import { BentoFeatureShowcase } from "@/components/marketing/BentoFeatureShowcas
 import { FaqSection } from "@/components/marketing/FaqSection";
 import { HeroShowcase } from "@/components/marketing/HeroShowcase";
 import { HomeJobShowcase } from "@/components/marketing/HomeJobShowcase";
+import { ImplementedFeaturesDirectory } from "@/components/marketing/ImplementedFeaturesDirectory";
 import { PlatformWorkflow } from "@/components/marketing/PlatformWorkflow";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
@@ -58,7 +58,7 @@ export const metadata: Metadata = {
 const QUICK_LAUNCH_ITEMS = [
   {
     title: "Practice Arena",
-    badge: "1,000+ Tasks",
+    badge: "1,146 Tasks",
     desc: "DSA, SQL & Full-Stack",
     href: "/practice",
     icon: Code2,
@@ -75,7 +75,7 @@ const QUICK_LAUNCH_ITEMS = [
   {
     title: "ATS Resume Builder",
     badge: "Guest Mode",
-    desc: "20+ ATS-Safe Templates",
+    desc: "20 ATS-Safe Templates",
     href: "/resume-builder",
     icon: FileText,
     gradient: "from-blue-500/10 to-blue-500/5 text-blue-600 dark:text-blue-400",
@@ -90,8 +90,8 @@ const QUICK_LAUNCH_ITEMS = [
   },
   {
     title: "Certifications",
-    badge: "Proctored",
-    desc: "React, Node, Python & SQL",
+    badge: "9 Tech Banks",
+    desc: "1,195 Curated MCQs",
     href: "/exams",
     icon: Award,
     gradient: "from-amber-500/10 to-amber-500/5 text-amber-600 dark:text-amber-400",
@@ -99,7 +99,7 @@ const QUICK_LAUNCH_ITEMS = [
   {
     title: "Job Openings",
     badge: "Ashby ATS",
-    desc: "Verified Tech Roles",
+    desc: "Board & Career Pages",
     href: "/jobs",
     icon: Briefcase,
     gradient: "from-violet-500/10 to-violet-500/5 text-violet-600 dark:text-violet-400",
@@ -147,8 +147,8 @@ const ANTI_CHEAT_LAYERS = [
     badge: "Session Lock",
   },
   {
-    title: "AI Vision & Voice Proctoring",
-    desc: "Detects multiple faces, missing candidate, mobile phone usage, secondary voices, and screen distraction during interviews.",
+    title: "AI Vision, Webcam HUD & Voice Proctoring",
+    desc: "Detects multiple faces, missing candidate, mobile phone usage, secondary voices, and distraction across both AI Video Interviews and timed Assessment HUDs.",
     icon: Bot,
     badge: "Computer Vision",
   },
@@ -183,15 +183,15 @@ export default function HomePage() {
               <div className="animate-fade-up">
                 {/* Modern Interactive Pill Badge */}
                 <Link
-                  href="/jobs"
+                  href="#all-features"
                   className="group inline-flex items-center gap-2 rounded-full border border-primary-500/30 bg-primary-500/10 px-3.5 py-1.5 text-xs font-medium text-primary-700 dark:text-primary-300 shadow-sm backdrop-blur-md transition-all hover:border-primary-500/50 hover:bg-primary-500/15"
                 >
                   <span className="relative flex size-2">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                     <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
                   </span>
-                  <span className="font-semibold text-foreground">v1.4 Live:</span>
-                  <span>Ashby ATS Direct Apply &amp; AI Video Interviews</span>
+                  <span className="font-semibold text-foreground">12 Live Modules:</span>
+                  <span>Explore every implemented B2B &amp; B2C feature</span>
                   <ArrowRight className="size-3 text-primary-500 transition-transform group-hover:translate-x-0.5" />
                 </Link>
 
@@ -201,8 +201,9 @@ export default function HomePage() {
                 </h1>
 
                 <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-                  One unified engine. Software engineers practice across 1,000+ problems, execute code in 10 runtimes,
-                  and build deterministic ATS resumes. Companies evaluate talent with proctored assessments and AI video interviews.
+                  One unified engine. Engineers solve 1,146+ problems, run code in 10 browser runtimes,
+                  sit 9 certification exams, and build deterministic 0–100 ATS resumes. Teams run
+                  proctored Coding/MCQ/Written assessments, AI video interviews, and Ashby-style hiring pipelines.
                 </p>
 
                 {/* Main Action CTAs */}
@@ -351,6 +352,23 @@ export default function HomePage() {
 
             <div className="mt-14">
               <BentoFeatureShowcase />
+            </div>
+          </div>
+        </section>
+
+        {/* =========================================================================
+            COMPLETE IMPLEMENTED FEATURES DIRECTORY (ALL 12 MODULES)
+            ========================================================================= */}
+        <section id="all-features" className="scroll-mt-20 border-b border-border bg-muted/15 py-16 lg:py-24">
+          <div className="container">
+            <SectionHeading
+              eyebrow="Complete Feature Inventory · 12 Live Modules"
+              title="Everything Implemented in SkillGauge Today"
+              description="Explore every production module built across our Next.js 14 client and Express 5 + Prisma 7 backend — filter by Developer Tools (B2C), Recruiter & Hiring Operations (B2B), or Security, Billing & Admin Governance."
+            />
+
+            <div className="mt-12">
+              <ImplementedFeaturesDirectory />
             </div>
           </div>
         </section>
@@ -569,13 +587,13 @@ export default function HomePage() {
             <div className="mt-10 flex flex-wrap justify-center gap-3">
               <Button asChild variant="outline">
                 <Link href="/exams">
-                  View All Certification Exams
+                  Explore 9 Exam Banks (1,195 MCQs)
                   <ArrowRight className="size-3.5" />
                 </Link>
               </Button>
               <Button asChild>
                 <Link href="/practice">
-                  Browse 1,000+ Problems
+                  Browse 1,146+ Practice Problems
                   <ArrowRight className="size-3.5" />
                 </Link>
               </Button>
