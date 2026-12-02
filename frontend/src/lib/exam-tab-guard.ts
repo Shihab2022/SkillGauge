@@ -215,13 +215,13 @@ export function subscribeOtherTabs(onChange: (tabs: OpenTabInfo[]) => void): {
         merged.set(id, entry);
       }
     }
-    for (const [id, entry] of memoryPeers.entries()) {
+    memoryPeers.forEach((entry, id) => {
       if (id !== selfId && now - entry.updatedAt <= STALE_AFTER_MS) {
         merged.set(id, entry);
       } else {
         memoryPeers.delete(id);
       }
-    }
+    });
 
     onChange(Array.from(merged.values()).sort((a, b) => b.updatedAt - a.updatedAt));
   };
