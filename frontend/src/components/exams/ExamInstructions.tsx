@@ -5,6 +5,7 @@ import {
   Clock3,
   Flag,
   ListChecks,
+  Maximize2,
   MousePointerClick,
   Send,
   ShieldCheck,
@@ -65,6 +66,11 @@ export function ExamInstructions({
       icon: ShieldCheck,
       title: "Your progress is saved",
       text: `Answers are saved locally as you go, so you can resume this ${label} exam if you leave before submitting.`,
+    },
+    {
+      icon: Maximize2,
+      title: "Single-tab & fullscreen exam hall",
+      text: "Close all other tabs before starting. Entering the exam opens fullscreen mode, and opening or switching tabs will lock the exam hall.",
     },
   ];
 

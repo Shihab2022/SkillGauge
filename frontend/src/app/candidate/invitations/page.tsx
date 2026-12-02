@@ -2,8 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { toast } from "sonner";
 import { useMyInvitations, useAcceptInvitation, useRejectInvitation } from "@/hooks/useCandidate";
 import { useStartAttempt } from "@/hooks/useAttempts";
+import { useExamEnvironmentGuard, type ExamEnvironmentState } from "@/hooks/useExamEnvironmentGuard";
+import { ExamTabRestrictionBanner } from "@/components/proctoring/ExamTabRestrictionBanner";
 import { Card, CardBody, PageHeader } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/ui/Badge";
@@ -14,6 +17,7 @@ export default function CandidateInvitationsPage() {
   const { data, isLoading } = useMyInvitations({ limit: 50 });
   const accept = useAcceptInvitation();
   const reject = useRejectInvitation();
+  const envGuard = useExamEnvironmentGuard({ enabled: true });
 
   const invitations = data?.data ?? [];
 
@@ -23,6 +27,9 @@ export default function CandidateInvitationsPage() {
         title="My invitations"
         subtitle="Assessments companies have invited you to take"
       />
+      {invitations.length > 0 && (
+        <ExamTabRestrictionBanner guard={envGuard} examLabel="assessment" className="mb-4" />
+      )}
       {isLoading ? (
         <Spinner className="mx-auto my-12" />
       ) : invitations.length === 0 ? (
@@ -37,6 +44,7 @@ export default function CandidateInvitationsPage() {
             <InvitationCard
               key={inv.id}
               invitation={inv}
+              envGuard={envGuard}
               onAccept={() => accept.mutate(inv.id)}
               onReject={() => reject.mutate(inv.id)}
               accepting={accept.isPending}
@@ -51,12 +59,14 @@ export default function CandidateInvitationsPage() {
 
 function InvitationCard({
   invitation,
+  envGuard,
   onAccept,
   onReject,
   accepting,
   rejecting,
 }: {
   invitation: import("@/lib/types").Invitation;
+  envGuard: ExamEnvironmentState;
   onAccept: () => void;
   onReject: () => void;
   accepting: boolean;
@@ -73,11 +83,18 @@ function InvitationCard({
 
   const inProgress = invitation.attempts?.find((a) => a.status === "IN_PROGRESS");
 
-  const handleStart = () => {
+  const handleStart = async () => {
+    envGuard.recheck();
+    if (envGuard.hasOtherTabs) {
+      toast.error("Close all other open tabs before entering the assessment.");
+      return;
+    }
     if (inProgress) {
+      await envGuard.requestFullscreen();
       router.push(`/candidate/attempts/${inProgress.id}`);
       return;
     }
+    await envGuard.requestFullscreen();
     setStarting(true);
     start.mutate(undefined, {
       onSuccess: (attempt) => router.push(`/candidate/attempts/${attempt.id}`),
@@ -119,13 +136,21 @@ function InvitationCard({
             </>
           )}
           {canStart && (
-            <Button size="sm" onClick={handleStart} disabled={starting}>
+            <Button
+              size="sm"
+              onClick={handleStart}
+              disabled={starting || envGuard.hasOtherTabs}
+            >
               {starting ? "Starting…" : "Start assessment"}
             </Button>
           )}
           {inProgress && (
-            <Button size="sm" asChild>
-              <Link href={`/candidate/attempts/${inProgress.id}`}>Resume attempt</Link>
+            <Button
+              size="sm"
+              onClick={handleStart}
+              disabled={envGuard.hasOtherTabs}
+            >
+              Resume attempt
             </Button>
           )}
           {invitation.status === "COMPLETED" && (

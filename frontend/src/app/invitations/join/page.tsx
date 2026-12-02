@@ -16,8 +16,10 @@ import {
   UserPlus,
 } from "lucide-react";
 import { AuthShell } from "@/components/auth/AuthShell";
+import { ExamTabRestrictionBanner } from "@/components/proctoring/ExamTabRestrictionBanner";
 import { Button } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Primitives";
+import { useExamEnvironmentGuard } from "@/hooks/useExamEnvironmentGuard";
 import { attemptsApi, getErrorMessage, invitationsApi } from "@/lib/api";
 import { loginPathFor } from "@/lib/constants";
 import { useAuthStore, useCurrentUser } from "@/store/auth";
@@ -36,6 +38,7 @@ function InvitationJoinView() {
   const router = useRouter();
   const user = useCurrentUser();
   const accessToken = useAuthStore((s) => s.accessToken);
+  const envGuard = useExamEnvironmentGuard({ enabled: true });
 
   const nextPath = `/invitations/join?token=${encodeURIComponent(token)}`;
   const registerHref = `/register/candidate?next=${encodeURIComponent(nextPath)}`;
@@ -191,21 +194,32 @@ function InvitationJoinView() {
       )}
 
       {signedIn && !emailMismatch && inv.usable && (
-        <Notice tone="success" icon={CheckCircle2} title="Ready to begin">
-          <p>
-            Starting the exam begins a server-timed session. Once submitted you cannot take it
-            again with this email.
-          </p>
-          <Button
-            className="mt-4 w-full"
-            size="lg"
-            disabled={start.isPending}
-            loading={start.isPending}
-            onClick={() => start.mutate(assessment.id)}
-          >
-            Start my exam
-          </Button>
-        </Notice>
+        <>
+          <ExamTabRestrictionBanner guard={envGuard} examLabel="assessment" compact className="mt-4" />
+          <Notice tone="success" icon={CheckCircle2} title="Ready to begin">
+            <p>
+              Starting the exam begins a server-timed session. Once submitted you cannot take it
+              again with this email.
+            </p>
+            <Button
+              className="mt-4 w-full"
+              size="lg"
+              disabled={start.isPending || envGuard.hasOtherTabs}
+              loading={start.isPending}
+              onClick={async () => {
+                envGuard.recheck();
+                if (envGuard.hasOtherTabs) {
+                  toast.error("Close all other open tabs before entering the assessment.");
+                  return;
+                }
+                await envGuard.requestFullscreen();
+                start.mutate(assessment.id);
+              }}
+            >
+              {envGuard.hasOtherTabs ? "Close other open tabs to start" : "Start my exam"}
+            </Button>
+          </Notice>
+        </>
       )}
     </Shell>
   );

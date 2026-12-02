@@ -8,6 +8,7 @@ import { BrandLogo } from "@/components/brand/Logo";
 import { InterviewPreflight } from "@/components/interviews/InterviewPreflight";
 import { InterviewRunner } from "@/components/interviews/InterviewRunner";
 import { InterviewFinished } from "@/components/interviews/InterviewFinished";
+import { ExamHallGuard } from "@/components/proctoring/ExamHallGuard";
 import { useInterviewProctor } from "@/hooks/useInterviewProctor";
 import {
   usePublicInterviewInfo,
@@ -137,13 +138,15 @@ export default function InterviewPage() {
         )}
 
         {phase === "running" && startResult && (
-          <InterviewRunner
-            token={token}
-            start={startResult}
-            proctor={proctor}
-            onViolation={handleViolation}
-            onComplete={handleComplete}
-          />
+          <ExamHallGuard enabled={phase === "running"} examLabel="AI interview">
+            <InterviewRunner
+              token={token}
+              start={startResult}
+              proctor={proctor}
+              onViolation={handleViolation}
+              onComplete={handleComplete}
+            />
+          </ExamHallGuard>
         )}
 
         {phase === "finished" && (

@@ -29,6 +29,8 @@ import {
   ModalTitle,
 } from "@/components/ui/Modal";
 import { ExamInstructions } from "@/components/exams/ExamInstructions";
+import { ExamTabRestrictionBanner } from "@/components/proctoring/ExamTabRestrictionBanner";
+import { useExamEnvironmentGuard } from "@/hooks/useExamEnvironmentGuard";
 import { DIFFICULTIES, DIFFICULTY_LABELS } from "@/lib/constants";
 import { useExamsStore } from "@/store/exams";
 import { createSeed, createExamPlan } from "@/lib/question-banks/sample";
@@ -78,6 +80,7 @@ export function ExamSetup({
   const [topicSearch, setTopicSearch] = useState("");
   const [showInstructions, setShowInstructions] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const envGuard = useExamEnvironmentGuard({ enabled: true });
 
   // Topics that actually exist in the current difficulty slice — this is what
   // keeps the "Topic focus" list honest (you can only focus on what's here).
@@ -133,6 +136,13 @@ export function ExamSetup({
 
   const handleReview = () => {
     setError(null);
+    envGuard.recheck();
+    if (envGuard.hasOtherTabs) {
+      setError(
+        "Other tabs are currently open. Close all other tabs before entering the MCQ exam.",
+      );
+      return;
+    }
     if (availableInFilter === 0) {
       setError("No questions match this combination — try a different difficulty or topic.");
       return;
@@ -140,8 +150,29 @@ export function ExamSetup({
     setShowInstructions(true);
   };
 
-  const handleConfirmStart = () => {
+  const handleResume = async () => {
+    if (!activeAttemptId) return;
     setError(null);
+    envGuard.recheck();
+    if (envGuard.hasOtherTabs) {
+      setError(
+        "Other tabs are currently open. Close all other tabs before resuming the MCQ exam.",
+      );
+      return;
+    }
+    await envGuard.requestFullscreen();
+    onStart(activeAttemptId);
+  };
+
+  const handleConfirmStart = async () => {
+    setError(null);
+    envGuard.recheck();
+    if (envGuard.hasOtherTabs) {
+      setError(
+        "Other tabs are currently open. Close all other tabs before entering the MCQ exam.",
+      );
+      return;
+    }
     const seed = createSeed();
     const plan = createExamPlan(bank, {
       count,
@@ -162,6 +193,8 @@ export function ExamSetup({
     const durationSeconds =
       drawnQuestions.reduce((sum, question) => sum + secondsForDifficulty(question.difficulty), 0) ||
       estimatedSeconds;
+
+    await envGuard.requestFullscreen();
 
     const attempt = startAttempt({
       technology: meta.id as TechnologyId,
@@ -204,6 +237,8 @@ export function ExamSetup({
         </div>
       </div>
 
+      <ExamTabRestrictionBanner guard={envGuard} examLabel="MCQ exam" className="mb-6" />
+
       {activeAttemptId && (
         <Card className="mb-6 border-primary-300 bg-primary-50/60 dark:border-primary-800 dark:bg-primary-950/30">
           <CardBody className="flex flex-wrap items-center justify-between gap-3 py-4">
@@ -218,11 +253,9 @@ export function ExamSetup({
                 </p>
               )}
             </div>
-            <Button asChild size="sm">
-              <Link href={`/exams/${meta.id}/attempt/${activeAttemptId}`}>
-                Resume exam
-                <ArrowRight />
-              </Link>
+            <Button size="sm" onClick={handleResume} disabled={envGuard.hasOtherTabs}>
+              Resume exam
+              <ArrowRight />
             </Button>
           </CardBody>
         </Card>
@@ -368,9 +401,14 @@ export function ExamSetup({
 
           {error && <p className="text-sm font-medium text-destructive">{error}</p>}
 
-          <Button className="w-full" size="lg" onClick={handleReview}>
+          <Button
+            className="w-full"
+            size="lg"
+            onClick={handleReview}
+            disabled={envGuard.hasOtherTabs}
+          >
             <Play />
-            Start exam
+            {envGuard.hasOtherTabs ? "Close other open tabs to start exam" : "Start exam"}
           </Button>
         </CardBody>
       </Card>
@@ -411,13 +449,19 @@ export function ExamSetup({
             </p>
           )}
 
+          <ExamTabRestrictionBanner guard={envGuard} examLabel="MCQ exam" compact />
+
           {error && <p className="text-sm font-medium text-destructive">{error}</p>}
 
           <ModalFooter>
             <Button variant="outline" onClick={() => setShowInstructions(false)}>
               Back
             </Button>
-            <Button variant="primary" onClick={handleConfirmStart}>
+            <Button
+              variant="primary"
+              onClick={handleConfirmStart}
+              disabled={envGuard.hasOtherTabs}
+            >
               <Play />
               Start now
             </Button>

@@ -11,6 +11,8 @@ import { Spinner } from "@/components/ui/Primitives";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/RadioGroup";
 import { Textarea } from "@/components/ui/Input";
 import { CodingRunner } from "@/components/competitions/CodingRunner";
+import { ExamHallGuard } from "@/components/proctoring/ExamHallGuard";
+import { exitExamFullscreen } from "@/lib/exam-tab-guard";
 import { useCompetitionRun } from "@/hooks/competitions/useCompetitionRun";
 import { useCompetitionsHydrated, useCompetitionsStore } from "@/store/competitions";
 import { formatClock } from "@/store/exams";
@@ -116,6 +118,7 @@ function CompetitionAttemptPlayer({
     try {
       run.submit?.();
       setSubmitted(true);
+      void exitExamFullscreen();
       toast.success("Attempt submitted.");
     } catch {
       toast.error("Submission failed. Please try again.");
@@ -146,7 +149,8 @@ function CompetitionAttemptPlayer({
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 py-8">
+    <ExamHallGuard enabled={!submitted} examLabel="competition">
+      <div className="mx-auto max-w-4xl space-y-6 py-8">
       <div className="flex items-center justify-between border-b border-border pb-4">
         <div className="flex items-center gap-3">
           <Clock className="size-5 text-foreground" />
@@ -289,7 +293,8 @@ function CompetitionAttemptPlayer({
           </CardBody>
         </Card>
       )}
-    </div>
+      </div>
+    </ExamHallGuard>
   );
 }
 

@@ -23,6 +23,8 @@ import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { Input, Label } from "@/components/ui/Input";
 import { useConfirmInterviewCode, useRequestInterviewCode } from "@/hooks/useInterviewSession";
 import { getErrorMessage } from "@/lib/api";
+import { useExamEnvironmentGuard } from "@/hooks/useExamEnvironmentGuard";
+import { ExamTabRestrictionBanner } from "@/components/proctoring/ExamTabRestrictionBanner";
 import { cn } from "@/lib/utils";
 import type { PublicInterviewInfo } from "@/lib/types";
 import { AudioWaveVisualizer } from "./AudioWaveVisualizer";
@@ -93,6 +95,7 @@ export function InterviewPreflight({ info, proctor, starting, onStart }: Props) 
   const [devCode, setDevCode] = useState<string | undefined>(undefined);
 
   const needsEmailVerification = Boolean(info.requiresEmailVerification);
+  const envGuard = useExamEnvironmentGuard({ enabled: true });
 
   const cameraReady = proctor.cameraStatus === "ready";
   const micReady = proctor.micStatus === "ready";
@@ -137,10 +140,21 @@ export function InterviewPreflight({ info, proctor, starting, onStart }: Props) 
 
   const canSubmit = useMemo(() => {
     if (!devicesReady || !consent || starting) return false;
+    if (envGuard.hasOtherTabs || !envGuard.isVisible) return false;
     if (needsEmailVerification) return false;
     if (!info.requiresIdentity) return true;
     return Boolean(name.trim() && email.trim());
-  }, [devicesReady, consent, starting, info.requiresIdentity, name, email, needsEmailVerification]);
+  }, [
+    devicesReady,
+    consent,
+    starting,
+    envGuard.hasOtherTabs,
+    envGuard.isVisible,
+    info.requiresIdentity,
+    name,
+    email,
+    needsEmailVerification,
+  ]);
 
   const requestDevices = async () => {
     setLocalError(null);
@@ -208,6 +222,13 @@ export function InterviewPreflight({ info, proctor, starting, onStart }: Props) 
   };
 
   const handleStart = async () => {
+    envGuard.recheck();
+    if (envGuard.hasOtherTabs) {
+      setLocalError(
+        "Other tabs are currently open. Close all other tabs before entering the AI interview.",
+      );
+      return;
+    }
     if (!canSubmit) return;
     await proctor.requestFullscreen();
     onStart({
@@ -553,11 +574,23 @@ export function InterviewPreflight({ info, proctor, starting, onStart }: Props) 
             </span>
           </label>
 
+          {/* Open-tab & browser environment restriction check */}
+          <ExamTabRestrictionBanner guard={envGuard} examLabel="AI interview" />
+
           {/* Action Footer */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
             <div className="text-xs text-muted-foreground">
-              <span className="font-medium text-foreground">{info.questionTotal} questions</span> ·{" "}
-              {Math.round(info.interview.questionTimeSeconds / 60)} min per question · Hints available
+              {envGuard.hasOtherTabs ? (
+                <span className="font-medium text-rose-600 dark:text-rose-400">
+                  Close {envGuard.otherTabCount} other open{" "}
+                  {envGuard.otherTabCount === 1 ? "tab" : "tabs"} to enter the interview hall
+                </span>
+              ) : (
+                <>
+                  <span className="font-medium text-foreground">{info.questionTotal} questions</span> ·{" "}
+                  {Math.round(info.interview.questionTimeSeconds / 60)} min per question · Hints available
+                </>
+              )}
             </div>
             <Button
               size="lg"

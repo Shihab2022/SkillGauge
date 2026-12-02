@@ -7,9 +7,12 @@ import {
 } from "@/hooks/useAttempts";
 import { useAttemptTimer } from "@/hooks/useAttemptTimer";
 import { useAntiCheatingMonitor } from "@/hooks/useAntiCheatingMonitor";
+import { ExamHallGuard } from "@/components/proctoring/ExamHallGuard";
+import { exitExamFullscreen } from "@/lib/exam-tab-guard";
 import { AttemptProctorHud } from "./AttemptProctorHud";
 import { Card, CardBody } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
+import { Modal, ModalContent, ModalFooter, ModalHeader, ModalTitle } from "@/components/ui/Modal";
 import { Progress, Spinner } from "@/components/ui/Primitives";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { SelectField } from "@/components/ui/Select";
@@ -51,6 +54,7 @@ export function AttemptRunner({ attemptId }: { attemptId: string }) {
   const [index, setIndex] = useState(0);
   const [drafts, setDrafts] = useState<Record<string, DraftAnswer>>({});
   const [hydrated, setHydrated] = useState(false);
+  const [showSubmitConfirm, setShowSubmitConfirm] = useState(false);
 
   const assessment = attempt?.assessment;
   const isAiProctored = Boolean(
@@ -86,10 +90,19 @@ export function AttemptRunner({ attemptId }: { attemptId: string }) {
   useEffect(() => {
     if (timer.isExpired && attempt?.status === "IN_PROGRESS" && !submit.isPending) {
       submit.mutate(undefined, {
-        onSuccess: () => router.push("/candidate/attempts"),
+        onSuccess: () => {
+          void exitExamFullscreen();
+          router.push("/candidate/attempts");
+        },
       });
     }
   }, [timer.isExpired, attempt?.status]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (attempt && TERMINAL.includes(attempt.status)) {
+      void exitExamFullscreen();
+    }
+  }, [attempt]);
 
   const current = questions?.[index];
   const problem = current?.problem as Problem | undefined;
@@ -152,49 +165,57 @@ export function AttemptRunner({ attemptId }: { attemptId: string }) {
 
   const multiSelect = (problem.options ?? []).filter((o) => o.isCorrect).length > 1;
 
+  const handleConfirmSubmit = () => {
+    setShowSubmitConfirm(false);
+    submit.mutate(undefined, {
+      onSuccess: () => {
+        void exitExamFullscreen();
+        router.push("/candidate/attempts");
+      },
+    });
+  };
+
   return (
-    <div className="mx-auto max-w-4xl space-y-4">
-      <Card>
-        <CardBody className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <p className="font-medium text-foreground">{assessment?.title ?? "Assessment"}</p>
-            <p className="text-xs text-muted-foreground">
-              Question {index + 1} of {questions?.length ?? 0} · {answeredCount} answered
-            </p>
-          </div>
-          <div className="flex items-center gap-4">
-            {isAiProctored && (
-              <span className="hidden items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 sm:flex">
-                <span className="relative flex size-2">
-                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex size-2 rounded-full bg-emerald-500"></span>
-                </span>
-                AI Proctoring Active
-              </span>
-            )}
-            <div
-              className={cn(
-                "text-xl font-bold tabular-nums",
-                timer.isLowTime ? "text-destructive" : "text-foreground",
-              )}
-            >
-              {formatClock(timer.remainingSeconds)}
+    <ExamHallGuard
+      enabled={attempt.status === "IN_PROGRESS" && !submit.isPending}
+      examLabel="assessment"
+    >
+      <div className="mx-auto max-w-4xl space-y-4">
+        <Card>
+          <CardBody className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p className="font-medium text-foreground">{assessment?.title ?? "Assessment"}</p>
+              <p className="text-xs text-muted-foreground">
+                Question {index + 1} of {questions?.length ?? 0} · {answeredCount} answered
+              </p>
             </div>
-            <Button
-              onClick={() => {
-                if (confirm("Submit your attempt? You cannot change answers afterwards.")) {
-                  submit.mutate(undefined, {
-                    onSuccess: () => router.push("/candidate/attempts"),
-                  });
-                }
-              }}
-              disabled={submit.isPending}
-              size="sm"
-            >
-              {submit.isPending ? "Submitting…" : "Submit"}
-            </Button>
-          </div>
-        </CardBody>
+            <div className="flex items-center gap-4">
+              {isAiProctored && (
+                <span className="hidden items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 sm:flex">
+                  <span className="relative flex size-2">
+                    <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+                    <span className="relative inline-flex size-2 rounded-full bg-emerald-500"></span>
+                  </span>
+                  AI Proctoring Active
+                </span>
+              )}
+              <div
+                className={cn(
+                  "text-xl font-bold tabular-nums",
+                  timer.isLowTime ? "text-destructive" : "text-foreground",
+                )}
+              >
+                {formatClock(timer.remainingSeconds)}
+              </div>
+              <Button
+                onClick={() => setShowSubmitConfirm(true)}
+                disabled={submit.isPending}
+                size="sm"
+              >
+                {submit.isPending ? "Submitting…" : "Submit"}
+              </Button>
+            </div>
+          </CardBody>
         <Progress
           value={questions?.length ? (answeredCount / questions.length) * 100 : 0}
           className="h-1 rounded-b-lg"
@@ -304,7 +325,28 @@ export function AttemptRunner({ attemptId }: { attemptId: string }) {
         attemptId={attemptId}
         enabled={isAiProctored && attempt?.status === "IN_PROGRESS"}
       />
-    </div>
+      </div>
+
+      <Modal open={showSubmitConfirm} onOpenChange={setShowSubmitConfirm}>
+        <ModalContent size="sm">
+          <ModalHeader>
+            <ModalTitle>Submit assessment?</ModalTitle>
+          </ModalHeader>
+          <p className="text-sm text-muted-foreground">
+            You&rsquo;ve answered {answeredCount} of {questions?.length ?? 0} questions. You cannot
+            change your answers afterwards.
+          </p>
+          <ModalFooter>
+            <Button variant="outline" onClick={() => setShowSubmitConfirm(false)}>
+              Cancel
+            </Button>
+            <Button onClick={handleConfirmSubmit} disabled={submit.isPending}>
+              {submit.isPending ? "Submitting…" : "Submit"}
+            </Button>
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
+    </ExamHallGuard>
   );
 }
 

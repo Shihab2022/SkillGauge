@@ -4,9 +4,11 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ArrowRight } from "lucide-react";
+import { ExamTabRestrictionBanner } from "@/components/proctoring/ExamTabRestrictionBanner";
 import { Button } from "@/components/ui/Button";
 import { Card, CardBody } from "@/components/ui/Card";
 import { TextField } from "@/components/ui/Input";
+import { useExamEnvironmentGuard } from "@/hooks/useExamEnvironmentGuard";
 import {
   attemptsUsed,
   entryForParticipant,
@@ -28,8 +30,14 @@ export function CompetitionJoinCard({ competition }: { competition: Competition 
   const [organisation, setOrganisation] = useState("");
   const [accessCode, setAccessCode] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const envGuard = useExamEnvironmentGuard({ enabled: true });
 
-  const join = () => {
+  const join = async () => {
+    envGuard.recheck();
+    if (envGuard.hasOtherTabs) {
+      setError("Close all other open tabs before entering the competition.");
+      return;
+    }
     const participantName = name.trim();
     if (participantName.length < 2) {
       setError("Tell us your name so the leaderboard can rank you.");
@@ -63,6 +71,7 @@ export function CompetitionJoinCard({ competition }: { competition: Competition 
       toast.info("Resuming your in-progress attempt.");
     }
     setError(null);
+    await envGuard.requestFullscreen();
     const params = new URLSearchParams({
       name: participantName,
       email: email.trim(),
@@ -107,14 +116,15 @@ export function CompetitionJoinCard({ competition }: { competition: Competition 
             />
           )}
         </div>
+        <ExamTabRestrictionBanner guard={envGuard} examLabel="competition" compact />
         {error && (
           <p role="alert" className="text-sm text-destructive">
             {error}
           </p>
         )}
         <div className="flex justify-end">
-          <Button onClick={join}>
-            Start attempt
+          <Button onClick={join} disabled={envGuard.hasOtherTabs}>
+            {envGuard.hasOtherTabs ? "Close other tabs to start" : "Start attempt"}
             <ArrowRight className="size-4" />
           </Button>
         </div>

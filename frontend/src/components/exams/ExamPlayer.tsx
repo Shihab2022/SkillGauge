@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/Button";
 import { Modal, ModalContent, ModalFooter, ModalHeader, ModalTitle } from "@/components/ui/Modal";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/RadioGroup";
 import { QuestionContent } from "@/components/exams/QuestionContent";
+import { ExamHallGuard } from "@/components/proctoring/ExamHallGuard";
+import { exitExamFullscreen } from "@/lib/exam-tab-guard";
 import { useExamTimer } from "@/hooks/useExamTimer";
 import { useExamsStore } from "@/store/exams";
 import type { TechnologyId } from "@/lib/question-banks/types";
@@ -169,6 +171,7 @@ export default function ExamPlayer({
     if (expiryHandled.current) return;
     expiryHandled.current = true;
     submitAttempt(attempt.id, "EXPIRED");
+    void exitExamFullscreen();
     void router.replace(`/exams/${technology}/attempt/${attempt.id}/result`);
   });
 
@@ -195,23 +198,31 @@ export default function ExamPlayer({
     setShowConfirm(false);
     setSubmitting(true);
     submitAttempt(attempt.id, "SUBMITTED");
+    void exitExamFullscreen();
     void router.replace(`/exams/${technology}/attempt/${attempt.id}/result`);
   };
 
   useEffect(() => {
     if (attempt.status !== "IN_PROGRESS") {
+      void exitExamFullscreen();
       void router.replace(`/exams/${technology}/attempt/${attempt.id}/result`);
     }
     }, [attempt.status, attempt.id, router, technology]);
 
   return (
-    <>
+    <ExamHallGuard
+      enabled={attempt.status === "IN_PROGRESS" && !submitting}
+      examLabel="MCQ exam"
+    >
       {/* Top bar: timer + progress */}
       <div className="sticky top-0 z-10 border-b border-border bg-card/80 backdrop-blur supports-[backdrop-filter]:bg-card/60">
         <div className="container flex h-14 items-center justify-between gap-3">
           <button
             type="button"
-            onClick={() => router.push(`/exams/${technology}/start`)}
+            onClick={() => {
+              void exitExamFullscreen();
+              router.push(`/exams/${technology}/start`);
+            }}
             className="flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             <ArrowLeft className="size-4" />
@@ -361,6 +372,6 @@ export default function ExamPlayer({
           </ModalFooter>
         </ModalContent>
       </Modal>
-    </>
+    </ExamHallGuard>
   );
 }

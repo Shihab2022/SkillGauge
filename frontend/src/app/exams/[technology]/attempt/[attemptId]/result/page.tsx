@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardBody } from "@/components/ui/Card";
 import { loadBank } from "@/lib/question-banks/load";
+import { exitExamFullscreen } from "@/lib/exam-tab-guard";
 import { useExamsStore, attemptById, gradeAttemptById, useExamsHydrated } from "@/store/exams";
 import type { QuestionBank } from "@/lib/question-banks/types";
 import type { ExamAttempt } from "@/store/exams";
@@ -36,6 +37,10 @@ export default function ExamResultPage({ params }: ResultPageProps) {
       void router.replace(`/exams/${technology}/attempt/${attemptId}`);
     }
   }, [hydrated, attempt, attemptId, technology, router]);
+
+  useEffect(() => {
+    void exitExamFullscreen();
+  }, []);
 
   useEffect(() => {
     loadBank(technology)

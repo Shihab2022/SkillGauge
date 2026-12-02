@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useRef } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { ThemeProvider } from "next-themes";
 import { TooltipProvider } from "@radix-ui/react-tooltip";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "sonner";
 import { SESSION_EXPIRED_EVENT } from "@/lib/api";
+import { startTabPresenceAnnouncer, updateCurrentTabPath } from "@/lib/exam-tab-guard";
 import { getQueryClient } from "@/lib/query/client";
 import { useAuthStore } from "@/store/auth";
 
@@ -31,6 +32,30 @@ function SessionSync() {
   return null;
 }
 
+function TabPresenceAnnouncer() {
+  const pathname = usePathname() ?? "/";
+  const pathRef = useRef(pathname);
+  pathRef.current = pathname;
+
+  useEffect(() => {
+    return startTabPresenceAnnouncer(() =>
+      typeof window !== "undefined"
+        ? `${window.location.pathname}${window.location.search}`
+        : pathRef.current,
+    );
+  }, []);
+
+  useEffect(() => {
+    updateCurrentTabPath(
+      typeof window !== "undefined"
+        ? `${window.location.pathname}${window.location.search}`
+        : pathname,
+    );
+  }, [pathname]);
+
+  return null;
+}
+
 export function Providers({ children }: { children: React.ReactNode }) {
   const queryClient = getQueryClient();
 
@@ -44,6 +69,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
           disableTransitionOnChange
         >
           {children}
+          <TabPresenceAnnouncer />
           <SessionSync />
           <Toaster
             richColors
