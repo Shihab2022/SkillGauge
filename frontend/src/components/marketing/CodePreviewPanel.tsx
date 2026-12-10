@@ -91,13 +91,13 @@ export function CodePreviewPanel({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-2xl border border-border bg-slate-950 shadow-pop",
+        "w-full min-w-0 overflow-hidden rounded-2xl border border-border bg-slate-950 shadow-pop",
         className,
       )}
     >
       {/* Window chrome */}
-      <div className="flex items-center gap-3 border-b border-white/5 bg-slate-900/80 px-4 py-2.5">
-        <div className="flex items-center gap-1.5" aria-hidden>
+      <div className="flex items-center gap-2.5 sm:gap-3 border-b border-white/5 bg-slate-900/80 px-3 sm:px-4 py-2 sm:py-2.5">
+        <div className="flex items-center gap-1.5 shrink-0" aria-hidden>
           <span className="size-2.5 rounded-full bg-rose-400/80" />
           <span className="size-2.5 rounded-full bg-amber-400/80" />
           <span className="size-2.5 rounded-full bg-emerald-400/80" />
@@ -109,7 +109,7 @@ export function CodePreviewPanel({
               type="button"
               onClick={() => selectLanguage(item.language)}
               className={cn(
-                "shrink-0 rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors",
+                "shrink-0 whitespace-nowrap rounded-md px-2 sm:px-2.5 py-1 text-[11px] font-medium transition-colors",
                 item.language === active
                   ? "bg-white/10 text-white"
                   : "text-slate-400 hover:bg-white/5 hover:text-slate-200",
@@ -125,19 +125,21 @@ export function CodePreviewPanel({
       </div>
 
       {/* Editor */}
-      <div className="max-h-[320px] overflow-auto thin-scrollbar px-2 py-3 font-mono text-[12.5px] leading-6">
-        {demo.code.map((line, index) => (
-          <div key={`${demo.language}-${index}`} className="grid grid-cols-[2.75rem_1fr]">
-            <span className="select-none pr-3 text-right text-slate-600">{index + 1}</span>
-            <span className="whitespace-pre">
-              <CodeLine line={line} language={demo.language} />
-            </span>
-          </div>
-        ))}
+      <div className="max-h-[260px] sm:max-h-[300px] overflow-auto thin-scrollbar px-2 py-3 font-mono text-[11px] sm:text-[12.5px] leading-5 sm:leading-6">
+        <div className="min-w-max">
+          {demo.code.map((line, index) => (
+            <div key={`${demo.language}-${index}`} className="grid grid-cols-[2rem_1fr] sm:grid-cols-[2.75rem_1fr]">
+              <span className="select-none pr-2.5 sm:pr-3 text-right text-slate-600">{index + 1}</span>
+              <span className="whitespace-pre pr-3">
+                <CodeLine line={line} language={demo.language} />
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/5 bg-slate-900/60 px-4 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/5 bg-slate-900/60 px-3 sm:px-4 py-2 sm:py-2.5">
         <div className="flex items-center gap-2 text-[11px] text-slate-400">
           <TerminalSquare className="size-3.5" />
           <span className="hidden sm:inline">Sandbox · preview of the real runner</span>

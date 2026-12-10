@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Github } from "lucide-react";
 import { BrandMark } from "@/components/brand/Logo";
-import { APP_DESCRIPTION, APP_NAME } from "@/lib/constants";
+import { APP_NAME } from "@/lib/constants";
 import { LANDING_FOOTER_GROUPS, resolveNavHref } from "@/lib/marketing";
 import { REPO_URL } from "@/lib/env";
 
@@ -29,19 +29,16 @@ export function SiteFooter() {
                 {APP_NAME}
               </span>
             </div>
-            <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{APP_DESCRIPTION}</p>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+              Practice coding, build ATS resumes, earn tech certifications, and hire verified engineering talent in one place.
+            </p>
             <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-mono font-medium text-emerald-600 dark:text-emerald-400">
               <span className="relative flex size-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
               </span>
-              <span>All Systems Operational · 99.98% Uptime</span>
+              <span>All Systems Operational</span>
             </div>
-            <p className="mt-4 text-xs text-muted-foreground">
-              B2B for companies, institutes and coding clubs — B2C for individual learners. Built on a
-              multi-role REST API with server-timed attempts, sandboxed code execution and full audit
-              logging.
-            </p>
           </div>
 
           {LANDING_FOOTER_GROUPS.map((group) => (

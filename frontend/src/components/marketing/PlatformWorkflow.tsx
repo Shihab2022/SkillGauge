@@ -181,7 +181,7 @@ export function PlatformWorkflow() {
         </div>
 
         {/* Pill Toggle for Developer vs Company */}
-        <div className="inline-flex items-center rounded-2xl border border-border bg-muted/60 p-1.5 shadow-inner">
+        <div className="grid grid-cols-1 sm:inline-flex items-center rounded-2xl border border-border bg-muted/60 p-1.5 shadow-inner gap-1 sm:gap-0 w-full sm:w-auto">
           <button
             type="button"
             onClick={() => {
@@ -189,13 +189,13 @@ export function PlatformWorkflow() {
               setActiveStep(0);
             }}
             className={cn(
-              "inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold transition-all",
+              "inline-flex items-center justify-center sm:justify-start gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold transition-all",
               role === "developer"
                 ? "bg-card text-foreground shadow-sm border border-border/80"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
-            <UserRound className="size-4 text-primary-500" />
+            <UserRound className="size-4 text-primary-500 shrink-0" />
             <span>For Developers</span>
             <span className="rounded-full bg-emerald-500/15 px-1.5 py-0.2 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
               Free
@@ -209,13 +209,13 @@ export function PlatformWorkflow() {
               setActiveStep(0);
             }}
             className={cn(
-              "inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold transition-all",
+              "inline-flex items-center justify-center sm:justify-start gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold transition-all",
               role === "company"
                 ? "bg-card text-foreground shadow-sm border border-border/80"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
-            <Building2 className="size-4 text-primary-500" />
+            <Building2 className="size-4 text-primary-500 shrink-0" />
             <span>For Teams &amp; Recruiters</span>
             <span className="rounded-full bg-indigo-500/15 px-1.5 py-0.2 text-[10px] font-bold text-indigo-600 dark:text-indigo-400">
               B2B
@@ -227,10 +227,9 @@ export function PlatformWorkflow() {
       {/* Main Grid: Steps List on Left, Interactive Live Preview on Right */}
       <div className="mt-8 grid gap-8 lg:grid-cols-12 lg:items-center">
         {/* Step Selector List (5 cols) */}
-        <div className="space-y-3 lg:col-span-5">
+        <div className="min-w-0 space-y-3 lg:col-span-5">
           {steps.map((step, idx) => {
             const isSelected = activeStep === idx;
-            const StepIcon = step.icon;
             return (
               <button
                 key={step.number}
@@ -280,7 +279,7 @@ export function PlatformWorkflow() {
         </div>
 
         {/* Step Detail + Interactive Preview Card (7 cols) */}
-        <div className="lg:col-span-7">
+        <div className="min-w-0 lg:col-span-7">
           <div className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-card via-card to-primary-500/[0.03] p-6 sm:p-8 shadow-card">
             {/* Header info */}
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-4">

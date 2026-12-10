@@ -3,30 +3,20 @@
 import Link from "next/link";
 import {
   ArrowRight,
-  Bot,
   Camera,
   CheckCircle2,
   Code2,
-  Cpu,
   FileText,
   Flame,
-  Globe2,
-  Layers,
-  Lock,
   Mic,
-  Play,
-  ScanSearch,
   ShieldCheck,
-  Sparkles,
   Terminal,
   Timer,
   Trophy,
   User,
   Users,
   Video,
-  Zap,
 } from "lucide-react";
-import { Badge } from "@/components/ui/Badge";
 import { cn } from "@/lib/utils";
 
 export function BentoFeatureShowcase() {
@@ -35,7 +25,7 @@ export function BentoFeatureShowcase() {
       {/* =========================================================================
           CARD 1: Proctored AI Video Interviews (Spans 7 cols on lg)
           ========================================================================= */}
-      <div className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-gradient-to-b from-card via-card to-violet-500/[0.03] p-6 lg:col-span-7 lg:p-8 shadow-card transition-all duration-300 hover:border-violet-500/40 hover:shadow-pop">
+      <div className="group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-gradient-to-b from-card via-card to-violet-500/[0.03] p-5 sm:p-6 lg:col-span-7 lg:p-8 shadow-card transition-all duration-300 hover:border-violet-500/40 hover:shadow-pop">
         {/* Glow backdrop */}
         <div className="pointer-events-none absolute -right-20 -top-20 size-80 rounded-full bg-violet-500/10 blur-3xl transition-opacity group-hover:opacity-100" />
 
@@ -62,35 +52,35 @@ export function BentoFeatureShowcase() {
           </p>
 
           {/* Micro-UI: Realistic Virtual Video Interview Room */}
-          <div className="mt-6 overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 p-4 text-white shadow-2xl">
+          <div className="mt-6 overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 p-3.5 sm:p-4 text-white shadow-2xl">
             {/* Window Bar */}
-            <div className="flex items-center justify-between border-b border-white/10 pb-3 text-xs">
-              <div className="flex items-center gap-2">
-                <div className="flex items-center gap-1.5 mr-1" aria-hidden>
+            <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-3 text-xs">
+              <div className="flex min-w-0 flex-1 items-center gap-2">
+                <div className="flex shrink-0 items-center gap-1.5 mr-1" aria-hidden>
                   <span className="size-2.5 rounded-full bg-rose-500/80" />
                   <span className="size-2.5 rounded-full bg-amber-500/80" />
                   <span className="size-2.5 rounded-full bg-emerald-500/80" />
                 </div>
-                <span className="flex items-center gap-1.5 font-mono font-medium text-rose-400">
+                <span className="flex shrink-0 items-center gap-1.5 font-mono font-medium text-rose-400">
                   <span className="size-2 rounded-full bg-rose-500 animate-pulse" />
                   REC 04:12
                 </span>
-                <span className="text-slate-600">|</span>
-                <span className="font-medium text-slate-300 truncate max-w-[280px]">
+                <span className="text-slate-600 shrink-0">|</span>
+                <span className="font-medium text-slate-300 truncate">
                   Q2: &quot;Explain caching strategies with Redis &amp; PostgreSQL&quot;
                 </span>
               </div>
-              <span className="hidden sm:inline-flex rounded-md bg-violet-500/20 px-2 py-0.5 text-[10px] font-mono font-bold text-violet-300 border border-violet-500/30">
+              <span className="hidden sm:inline-flex shrink-0 rounded-md bg-violet-500/20 px-2 py-0.5 text-[10px] font-mono font-bold text-violet-300 border border-violet-500/30">
                 PROCTOR ACTIVE
               </span>
             </div>
 
             {/* Simulated Candidate Video Canvas */}
-            <div className="relative my-3 flex h-40 sm:h-48 w-full flex-col items-center justify-center rounded-xl bg-gradient-to-b from-slate-900 via-slate-950 to-slate-900 border border-slate-800/80 overflow-hidden">
+            <div className="relative my-3 flex w-full flex-col items-center justify-center rounded-xl bg-gradient-to-b from-slate-900 via-slate-950 to-slate-900 border border-slate-800/80 overflow-hidden px-3 py-6 sm:py-8">
               {/* Subtle Camera Grid Overlay */}
               <div className="absolute inset-0 bg-grid opacity-10 pointer-events-none" />
 
-              <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 rounded-md bg-black/70 px-2.5 py-1 text-[10px] font-mono text-emerald-400 backdrop-blur-md border border-white/5">
+              <div className="mb-3 sm:mb-0 sm:absolute sm:top-2.5 sm:left-2.5 flex items-center gap-1.5 rounded-md bg-black/70 px-2.5 py-1 text-[10px] font-mono text-emerald-400 backdrop-blur-md border border-white/5">
                 <Camera className="size-3" />
                 <span>1080p HD · 30fps</span>
               </div>
@@ -102,14 +92,14 @@ export function BentoFeatureShowcase() {
                   <span className="absolute -bottom-1 -right-1 size-3.5 rounded-full bg-emerald-500 border-2 border-slate-900" />
                 </div>
                 <div className="mt-2 flex items-center gap-1.5">
-                  <span className="text-[11px] font-mono font-bold text-emerald-400">
+                  <span className="text-[11px] font-mono font-bold text-emerald-400 text-center">
                     [Alex Chen · Primary Face Verified]
                   </span>
                 </div>
               </div>
 
               {/* Dynamic Soundwave Visualizer */}
-              <div className="absolute top-2.5 right-2.5 flex items-center gap-1 rounded-md bg-black/70 px-2 py-1 border border-white/5 backdrop-blur-md">
+              <div className="hidden sm:flex absolute top-2.5 right-2.5 items-center gap-1 rounded-md bg-black/70 px-2 py-1 border border-white/5 backdrop-blur-md">
                 <Mic className="size-3 text-emerald-400" />
                 <div className="flex items-center gap-0.5 h-3">
                   <span className="w-0.5 rounded-full bg-emerald-400 soundwave-1" />
@@ -119,23 +109,23 @@ export function BentoFeatureShowcase() {
                   <span className="w-0.5 rounded-full bg-emerald-400 soundwave-5" />
                 </div>
               </div>
+            </div>
 
-              {/* Bottom Sensor Telemetry Strip */}
-              <div className="absolute bottom-2 inset-x-2 flex flex-wrap items-center justify-between gap-1.5 rounded-lg bg-slate-900/95 border border-white/10 px-3 py-1.5 text-[10px] font-mono text-slate-300 backdrop-blur-md">
-                <span className="flex items-center gap-1 text-emerald-400 font-semibold">
-                  <CheckCircle2 className="size-3 text-emerald-400" />
-                  1 Face Clean
-                </span>
-                <span className="flex items-center gap-1 text-emerald-400 font-semibold">
-                  <ShieldCheck className="size-3 text-emerald-400" />
-                  Phone: Clear
-                </span>
-                <span className="flex items-center gap-1 text-emerald-400 font-semibold">
-                  <Mic className="size-3 text-emerald-400" />
-                  Audio: 1 Speaker
-                </span>
-                <span className="text-slate-400 hidden sm:inline">Screen: 100% Focus</span>
-              </div>
+            {/* Bottom Sensor Telemetry Strip */}
+            <div className="mb-3 grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-900/95 border border-white/10 px-3 py-2 text-[10px] font-mono text-slate-300">
+              <span className="flex items-center gap-1 text-emerald-400 font-semibold">
+                <CheckCircle2 className="size-3 shrink-0 text-emerald-400" />
+                1 Face Clean
+              </span>
+              <span className="flex items-center gap-1 text-emerald-400 font-semibold">
+                <ShieldCheck className="size-3 shrink-0 text-emerald-400" />
+                Phone: Clear
+              </span>
+              <span className="flex items-center gap-1 text-emerald-400 font-semibold">
+                <Mic className="size-3 shrink-0 text-emerald-400" />
+                Audio: 1 Speaker
+              </span>
+              <span className="text-slate-400">Screen: 100% Focus</span>
             </div>
 
             {/* AI Rubric Recommendation Result Card */}
@@ -378,8 +368,8 @@ export function BentoFeatureShowcase() {
 
           {/* Micro-UI: Interactive Console Tab View */}
           <div className="mt-4 rounded-2xl border border-slate-800 bg-slate-950 p-3.5 text-xs text-slate-300 font-mono shadow-inner">
-            <div className="flex items-center justify-between border-b border-white/10 pb-2 text-[10px]">
-              <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2 text-[10px]">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <span className="rounded-md bg-white/15 px-2 py-0.5 text-white font-bold">Python 3.12 (WASM)</span>
                 <span className="text-slate-500">SQLite</span>
                 <span className="text-slate-500">TypeScript</span>
@@ -480,7 +470,7 @@ export function BentoFeatureShowcase() {
             <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
               Candidate Pipeline Progression
             </span>
-            <div className="mt-2.5 grid grid-cols-4 gap-2 text-center text-[10px] font-mono">
+            <div className="mt-2.5 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-[10px] font-mono">
               <div className="rounded-xl bg-card p-2 border border-border/60 shadow-sm">
                 <span className="block text-sm font-bold text-foreground">32</span>
                 <span className="text-muted-foreground">Invited</span>

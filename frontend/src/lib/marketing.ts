@@ -57,28 +57,126 @@ export interface LandingStat {
 export const LANDING_STATS: LandingStat[] = [
   {
     value: "1,140+",
-    label: "Curated Practice Problems",
-    hint: "Hand-authored & generated DSA, SQL & full-stack tasks with hidden test cases",
+    label: "Coding Problems",
+    hint: "Algorithms, SQL & full-stack",
   },
   {
-    value: "1,195",
-    label: "Certification Exam MCQs",
-    hint: "9 technology banks: JS, TS, Python, React, Next.js, HTML, CSS, SQL & DevOps",
+    value: "10",
+    label: "Browser Runtimes",
+    hint: "Python, JS, TS, SQL, Go & more",
   },
   {
-    value: "10 Runtimes",
-    label: "In-Browser Compiler",
-    hint: "JS, TS, Python WASM, SQLite WASM, Go, Java, HTML/CSS, Tailwind & React MUI",
+    value: "9",
+    label: "Tech Exam Banks",
+    hint: "1,195 timed certification MCQs",
   },
   {
-    value: "AI Proctoring",
-    label: "Exams & Video Interviews",
-    hint: "Webcam HUD, multi-face, phone, voice, snapshot evidence & tab telemetry",
+    value: "20+",
+    label: "ATS Resume Templates",
+    hint: "Free builder & 0–100 score check",
+  },
+];
+
+/* ---------------------------------------------------------- home features */
+
+export interface HomeVisualFeature {
+  id: string;
+  title: string;
+  badge: string;
+  description: string;
+  highlights: string[];
+  image: string;
+  imageAlt: string;
+  icon: string;
+  accentClass: string;
+  href: string;
+  ctaLabel: string;
+  secondaryHref?: string;
+  secondaryLabel?: string;
+}
+
+export const HOME_VISUAL_FEATURES: HomeVisualFeature[] = [
+  {
+    id: "practice",
+    title: "Coding Practice Arena",
+    badge: "1,140+ Tasks",
+    description: "Solve DSA, SQL, and full-stack problems with instant test-case feedback.",
+    highlights: ["Easy, Medium & Hard", "Hidden test checks"],
+    image: "/images/features/practice-arena.jpg",
+    imageAlt: "Laptop showing code editor and passing test cases in Practice Arena",
+    icon: "Code2",
+    accentClass: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/25",
+    href: "/practice",
+    ctaLabel: "Start Practicing",
   },
   {
-    value: "0–100 ATS",
-    label: "Resume Suite & Ashby ATS",
-    hint: "20 templates, 6-pillar scoring, JD keyword gap & custom job application forms",
+    id: "compiler",
+    title: "Online Code Compiler",
+    badge: "10 Languages",
+    description: "Write and run Python, JS, TypeScript, SQL, Go, Java, and web UI in your browser.",
+    highlights: ["Zero local setup", "Live UI & SQL tables"],
+    image: "/images/features/online-compiler.jpg",
+    imageAlt: "Ultrawide monitor running multi-tab online compiler with terminal and live preview",
+    icon: "Terminal",
+    accentClass: "bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/25",
+    href: "/playground",
+    ctaLabel: "Open Compiler",
+  },
+  {
+    id: "resume",
+    title: "ATS Resume Builder & Scorer",
+    badge: "Free Guest Mode",
+    description: "Build clean resumes from 20+ templates and check your 0–100 job match score.",
+    highlights: ["Keyword gap check", "Instant PDF export"],
+    image: "/images/features/ats-resume.jpg",
+    imageAlt: "Laptop showing clean ATS resume layout beside a 94 out of 100 ATS score analyzer",
+    icon: "FileText",
+    accentClass: "bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/25",
+    href: "/resume-builder",
+    ctaLabel: "Build Resume",
+    secondaryHref: "/resume-analyzer",
+    secondaryLabel: "Score PDF",
+  },
+  {
+    id: "exams",
+    title: "Tech Certification Exams",
+    badge: "9 Tech Stacks",
+    description: "Take timed exams across React, Python, SQL, and DevOps to earn verified scorecards.",
+    highlights: ["Auto-graded MCQs", "Shareable scorecards"],
+    image: "/images/features/certification-exams.jpg",
+    imageAlt: "Developer completing a timed online tech certification exam with achievement badge",
+    icon: "Award",
+    accentClass: "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/25",
+    href: "/exams",
+    ctaLabel: "Take an Exam",
+  },
+  {
+    id: "interviews",
+    title: "AI Video Interviews & Proctoring",
+    badge: "For Hiring Teams",
+    description: "Screen candidates asynchronously with webcam monitoring and clear AI rubrics.",
+    highlights: ["Anti-cheat focus checks", "Automated transcripts"],
+    image: "/images/features/ai-interviews.jpg",
+    imageAlt: "Software engineer speaking during an AI-monitored remote video interview",
+    icon: "Video",
+    accentClass: "bg-violet-500/15 text-violet-600 dark:text-violet-400 border-violet-500/25",
+    href: "/recruiter/interviews",
+    ctaLabel: "Explore Interviews",
+  },
+  {
+    id: "jobs-competitions",
+    title: "Tech Jobs & Coding Contests",
+    badge: "Jobs + Live Ranks",
+    description: "Apply to verified engineering roles or compete in timed coding hackathons.",
+    highlights: ["Transparent salary info", "Live leaderboards"],
+    image: "/images/features/jobs-competitions.jpg",
+    imageAlt: "Modern workspace laptop displaying verified tech job openings and hackathon leaderboard",
+    icon: "Trophy",
+    accentClass: "bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/25",
+    href: "/jobs",
+    ctaLabel: "Browse Jobs",
+    secondaryHref: "/competitions",
+    secondaryLabel: "Contests",
   },
 ];
 
@@ -429,13 +527,12 @@ export const LANDING_AUDIENCES: LandingAudience[] = [
     kind: "B2C",
     headline: "Prove real engineering skills, not just resume keywords",
     description:
-      "SkillGauge gives engineers a complete career toolkit: solve 1,000+ LeetCode-style problems, experiment in a 10-language online compiler, build ATS-optimized resumes with instant score feedback, and sit standardized exams for digital scorecards.",
+      "Practice 1,140+ coding challenges, run code in 10 browser languages, build a 0–100 scored ATS resume, and earn verified tech certifications—free.",
     bullets: [
-      "1,000+ coding challenges across algorithms, data structures, SQL and frontend",
-      "10-language in-browser compiler with Pyodide Python WASM & SQLite WASM",
-      "Visual ATS Resume Builder with deterministic 0–100 score & job description match",
-      "Standardized technology certification exams with verifiable digital scorecards",
-      "Completely free for individual developers with zero credit card required",
+      "1,140+ algorithm, data structure & SQL problems",
+      "10-language browser compiler with zero setup",
+      "ATS Resume Builder & instant job keyword check",
+      "Verified tech exams & direct job applications",
     ],
     cta: { label: "Start Practicing Free", href: "/practice" },
   },
@@ -445,13 +542,12 @@ export const LANDING_AUDIENCES: LandingAudience[] = [
     kind: "B2B",
     headline: "Hire verified technical talent faster with AI proctoring",
     description:
-      "Screen engineering candidates with standardized coding assessments, run asynchronous proctored AI video interviews, evaluate full candidate pipelines, and eliminate resume fraud with multi-sensor telemetry.",
+      "Screen candidates with custom coding tests, asynchronous AI video interviews, anti-cheat proctoring, and a streamlined hiring pipeline.",
     bullets: [
-      "Proctored asynchronous AI video interviews with webcam, mic, and face/phone detection",
-      "Server-authoritative exams with zero client clock drift and tab blur telemetry",
-      "Recruiter candidate pipeline: Invited → Started → Completed → Shortlisted → Hired",
-      "Private company question authoring alongside 1,000+ shared questions",
-      "Pay per candidate with transparent credit packages, not bloated per-seat pricing",
+      "Proctored AI video interviews with clear rubrics",
+      "Tamper-proof timers, tab & webcam monitoring",
+      "Full candidate pipeline from invite to hire",
+      "Pay per candidate evaluated—no per-seat lock-in",
     ],
     cta: { label: "Create Company Workspace", href: "/register/company" },
   },
@@ -461,13 +557,12 @@ export const LANDING_AUDIENCES: LandingAudience[] = [
     kind: "B2B",
     headline: "Run classroom exams and hackathons on one engine",
     description:
-      "Universities, coding bootcamps, and developer communities use SkillGauge to administer semester exams, lab practicals, and inter-college hackathons with synchronized live leaderboards.",
+      "Administer coding lab exams, semester tests, and student hackathons with secure single-use links and live synchronized leaderboards.",
     bullets: [
-      "Bulk invite entire student cohorts with single-use secure exam links",
-      "Real-time synchronized leaderboards for coding competitions and hackathons",
-      "Anti-cheating detection logs every tab switch, copy-paste, and unauthorized window blur",
-      "Automated evaluation across hidden test suites for unbiased objective grading",
-      "Export cohort grade sheets and analytics directly to CSV for administrative records",
+      "Invite student cohorts with one-time exam links",
+      "Live leaderboards for hackathons & contests",
+      "Automatic hidden-test grading & cheat detection",
+      "One-click CSV grade sheets for faculty review",
     ],
     cta: { label: "Set Up Cohort Assessments", href: "/register/company" },
   },
@@ -529,39 +624,29 @@ export interface LandingFaq {
 
 export const LANDING_FAQ: LandingFaq[] = [
   {
-    question: "What makes SkillGauge different from other coding platforms?",
+    question: "Is SkillGauge free for individual developers?",
     answer:
-      "SkillGauge is an all-in-one developer career and assessment platform with two front doors. For developers (B2C), it offers a completely free 1,000+ problem practice arena, a 10-language in-browser compiler, standardized certification exams, and a visual ATS resume builder with deterministic 0–100 scoring. For companies (B2B), it provides proctored AI video interviews, server-timed coding assessments with anti-cheat telemetry, and candidate pipeline tracking.",
+      "Yes. Practicing 1,140+ coding problems, using the 10-language browser compiler, taking tech exams, applying to jobs, and building ATS resumes are all free for individual learners.",
   },
   {
-    question: "How do proctored AI Video Interviews work?",
+    question: "Do I need an account to try the Resume Builder or Compiler?",
     answer:
-      "Candidates complete asynchronous interview questions in their browser with their camera and microphone enabled — no desktop apps needed. SkillGauge's AI proctoring telemetry monitors the attempt in real-time, detecting multiple faces, obstructed cameras, mobile phone usage, secondary voices, and tab switches. Visual snapshot evidence is captured for every infraction. Transcripts are automatically evaluated by AI against structured rubrics to generate candidate strengths, weaknesses, and hiring recommendations (STRONG_HIRE, HIRE, MAYBE, NO_HIRE).",
+      "No. You can build and score an ATS resume in Guest Mode and run code in the online compiler right away without signing up.",
   },
   {
-    question: "How does the ATS Resume Analyzer and Builder work?",
+    question: "How do proctored exams and AI video interviews work?",
     answer:
-      "The Resume Suite features a visual drag-and-drop builder with 20+ ATS-optimized templates and real-time A4 PDF export. The ATS Analyzer uses a deterministic 0–100 rubric evaluating 6 core pillars: ATS parseability, quantified experience impact, skills coverage, professional summary, education/projects, and grammar. You can also compare your resume against any Job Description to identify missing keywords and technical competencies. It even features a zero-login Guest Mode so you can build and analyze immediately.",
+      "Candidates take timed tests or record video answers directly in their browser—no downloads needed. Built-in tab, timer, and webcam checks keep every assessment fair and reliable.",
   },
   {
-    question: "Which programming languages and runtimes are supported?",
+    question: "Which programming languages are supported?",
     answer:
-      "The in-browser Online Compiler supports 10 runtimes: JavaScript and TypeScript run in zero-latency client Web Workers, Python runs via full CPython compiled to WebAssembly (Pyodide), SQL runs client-side with SQLite WASM and interactive result tables, HTML/CSS/Tailwind and React + MUI render in a sandboxed live preview, while Go and Java execute via remote sandboxes with streaming stdout/stderr.",
+      "You can run JavaScript, TypeScript, Python, SQL, Go, Java, HTML, CSS, Tailwind, and React right inside your browser.",
   },
   {
-    question: "How does anti-cheating and proctoring work on technical exams?",
+    question: "How does pricing work for companies and teams?",
     answer:
-      "SkillGauge uses a server-authoritative clock where attempt durations are strictly calculated against database timestamps, completely eliminating client clock manipulation. Real-time telemetry records tab switches, window blur, fullscreen exits, copy-paste attempts, and concurrent multi-device logins, while optional AI webcam and microphone proctoring (with admin-governed toggles) monitors face presence during timed assessments. Recruiters receive an infraction timeline and calculated risk score with every completed attempt.",
-  },
-  {
-    question: "How do the Ashby-style Job Board and Branded Career Pages work?",
-    answer:
-      "Companies can publish engineering roles with formatted Markdown descriptions, salary bands, and custom screening questions (text, number, select, boolean, URL) on the global /jobs board and on dedicated /careers/[companySlug] pages. Candidates apply in seconds and track status updates from /candidate/applications, while recruiters manage stages from Applied to Hired and invite applicants directly into coding assessments or AI video interviews.",
-  },
-  {
-    question: "Is SkillGauge free for individual developers, and how do teams pay?",
-    answer:
-      "Yes, SkillGauge is 100% free for individual developers: you can practice 1,146+ problems, use the 10-language compiler, take 9 standardized certification exams, apply to jobs, and build ATS resumes without paying a cent. Companies purchase transparent credit packages via SSLCommerz with an auditable CreditTransaction ledger and idempotent IPN webhook — paying per candidate evaluated instead of bloated per-seat subscriptions.",
+      "Companies pay only per candidate evaluated using transparent credit packages—no expensive per-seat subscriptions.",
   },
 ];
 
@@ -574,39 +659,34 @@ export interface LandingFooterGroup {
 
 export const LANDING_FOOTER_GROUPS: LandingFooterGroup[] = [
   {
-    title: "Developers & Learners (B2C)",
+    title: "For Developers",
     links: [
-      { label: "Verified Tech Jobs (Ashby ATS)", href: "/jobs" },
-      { label: "Practice Arena (1,000+ Problems)", href: "/practice" },
-      { label: "10-Language Online Compiler", href: "/playground" },
-      { label: "Technology Certification Exams", href: "/exams" },
-      { label: "AI ATS Resume Builder", href: "/resume-builder" },
-      { label: "Deterministic Resume Analyzer", href: "/resume-analyzer" },
-      { label: "ATS Resume Templates", href: "/resume-templates" },
-      { label: "Coding Competitions", href: "/competitions" },
+      { label: "Practice Arena", href: "/practice" },
+      { label: "Online Compiler", href: "/playground" },
+      { label: "Resume Builder", href: "/resume-builder" },
+      { label: "Resume Scorer", href: "/resume-analyzer" },
+      { label: "Certification Exams", href: "/exams" },
+      { label: "Tech Jobs", href: "/jobs" },
+      { label: "Competitions", href: "/competitions" },
     ],
   },
   {
-    title: "Enterprise & Recruiters (B2B)",
+    title: "For Hiring Teams",
     links: [
-      { label: "Post a Job (Recruiter ATS)", href: "/recruiter/jobs/new" },
-      { label: "Proctored AI Video Interviews", href: "/register/company" },
-      { label: "Assessment Builder & Question Bank", href: "/register/company" },
-      { label: "Candidate Pipeline & Analytics", href: "/register/company" },
-      { label: "Anti-Cheating Telemetry", href: "/register/company" },
       { label: "Create Company Workspace", href: "/register/company" },
+      { label: "Post a Job", href: "/recruiter/jobs/new" },
+      { label: "AI Video Interviews", href: "/recruiter/interviews" },
       { label: "Recruiter Join with Code", href: "/register/recruiter" },
     ],
   },
   {
-    title: "Platform & Quick Access",
+    title: "Account & Help",
     links: [
-      { label: "Candidate Registration", href: "/register/candidate" },
-      { label: "Company Registration", href: "/register/company" },
-      { label: "Account Sign In", href: "/login" },
-      { label: "Platform Overview", href: "/#features" },
-      { label: "All Implemented Features", href: "/#all-features" },
-      { label: "Frequently Asked Questions", href: "/#faq" },
+      { label: "Sign In", href: "/login" },
+      { label: "Developer Sign Up", href: "/register/candidate" },
+      { label: "Features", href: "/#features" },
+      { label: "How It Works", href: "/#how-it-works" },
+      { label: "FAQ", href: "/#faq" },
     ],
   },
 ];
