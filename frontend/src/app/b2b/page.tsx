@@ -57,7 +57,7 @@ export default function B2BHomePage() {
             />
             <div
               aria-hidden
-              className="pointer-events-none absolute -top-40 left-1/2 h-[32rem] w-[42rem] -translate-x-1/2 rounded-full bg-gradient-to-tr from-indigo-600/25 via-violet-500/15 to-sky-400/20 blur-3xl opacity-80"
+              className="pointer-events-none absolute -top-40 left-1/2 h-[32rem] w-[42rem] -translate-x-1/2 rounded-full bg-gradient-to-tr from-primary-600/20 via-primary-500/15 to-primary-400/20 blur-3xl opacity-80"
             />
 
             <div className="container relative py-10 sm:py-14 lg:py-20">
@@ -65,16 +65,16 @@ export default function B2BHomePage() {
                 <div className="min-w-0 animate-fade-up">
                   <Link
                     href="#features"
-                    className="group inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1.5 text-xs font-medium text-indigo-700 dark:text-indigo-300 shadow-sm backdrop-blur-md transition-all hover:border-indigo-500/50 hover:bg-indigo-500/15"
+                    className="group inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-primary-500/30 bg-primary-500/10 px-3 py-1.5 text-xs font-medium text-primary-700 dark:text-primary-300 shadow-sm backdrop-blur-md transition-all hover:border-primary-500/50 hover:bg-primary-500/15"
                   >
                     <span className="relative flex size-2 shrink-0">
-                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-indigo-400 opacity-75" />
-                      <span className="relative inline-flex size-2 rounded-full bg-indigo-500" />
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary-400 opacity-75" />
+                      <span className="relative inline-flex size-2 rounded-full bg-primary-500" />
                     </span>
                     <span className="font-semibold text-foreground">B2B · Companies &amp; Institutes</span>
                     <span className="text-muted-foreground">·</span>
                     <span>Assessments, AI Interviews &amp; ATS</span>
-                    <ArrowRight className="size-3 shrink-0 text-indigo-600 dark:text-indigo-400 transition-transform group-hover:translate-x-0.5" />
+                    <ArrowRight className="size-3 shrink-0 text-primary-600 dark:text-primary-400 transition-transform group-hover:translate-x-0.5" />
                   </Link>
 
                   <h1 className="mt-5 text-3xl font-extrabold leading-[1.1] tracking-tight text-balance sm:text-4xl md:text-5xl">
@@ -92,15 +92,15 @@ export default function B2BHomePage() {
 
                   <ul className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
                     <li className="flex items-center gap-1.5">
-                      <CheckCircle2 className="size-4 shrink-0 text-emerald-500" />
+                      <CheckCircle2 className="size-4 shrink-0 text-primary-500" />
                       <span>Zero per-seat subscriptions</span>
                     </li>
                     <li className="flex items-center gap-1.5">
-                      <CheckCircle2 className="size-4 shrink-0 text-emerald-500" />
+                      <CheckCircle2 className="size-4 shrink-0 text-primary-500" />
                       <span>Server-authoritative anti-cheat</span>
                     </li>
                     <li className="flex items-center gap-1.5">
-                      <CheckCircle2 className="size-4 shrink-0 text-emerald-500" />
+                      <CheckCircle2 className="size-4 shrink-0 text-primary-500" />
                       <span>AI interview rubrics &amp; snapshots</span>
                     </li>
                   </ul>
@@ -122,7 +122,7 @@ export default function B2BHomePage() {
                       key={stat.label}
                       className="flex items-center gap-3 rounded-2xl border border-border/60 bg-card/70 p-3.5 sm:p-4 backdrop-blur-sm"
                     >
-                      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-500/10 text-primary-600 dark:text-primary-400">
                         <Icon className="size-5" />
                       </span>
                       <div className="min-w-0">
@@ -191,7 +191,7 @@ export default function B2BHomePage() {
               <div className="mt-10 grid gap-6 md:grid-cols-2">
                 <div className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 shadow-card">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="flex size-11 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+                    <span className="flex size-11 items-center justify-center rounded-xl bg-primary-500/10 text-primary-600 dark:text-primary-400">
                       <Building2 className="size-5" />
                     </span>
                     <Badge tone="indigo" size="sm">
@@ -212,7 +212,7 @@ export default function B2BHomePage() {
                       { icon: ShieldCheck, text: "Friendly join codes & RBAC roles (Owner, Admin, Recruiter)" },
                     ].map((row) => (
                       <li key={row.text} className="flex items-start gap-2.5">
-                        <row.icon className="mt-0.5 size-4 shrink-0 text-indigo-500" />
+                        <row.icon className="mt-0.5 size-4 shrink-0 text-primary-500" />
                         <span>{row.text}</span>
                       </li>
                     ))}
@@ -221,10 +221,10 @@ export default function B2BHomePage() {
 
                 <div className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 shadow-card">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="flex size-11 items-center justify-center rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-400">
+                    <span className="flex size-11 items-center justify-center rounded-xl bg-primary-500/10 text-primary-600 dark:text-primary-400">
                       <GraduationCap className="size-5" />
                     </span>
-                    <Badge tone="violet" size="sm">
+                    <Badge tone="indigo" size="sm">
                       Universities &amp; Bootcamps
                     </Badge>
                   </div>
@@ -242,7 +242,7 @@ export default function B2BHomePage() {
                       { icon: CheckCircle2, text: "Single-use student links & one-click CSV grade sheets" },
                     ].map((row) => (
                       <li key={row.text} className="flex items-start gap-2.5">
-                        <row.icon className="mt-0.5 size-4 shrink-0 text-violet-500" />
+                        <row.icon className="mt-0.5 size-4 shrink-0 text-primary-500" />
                         <span>{row.text}</span>
                       </li>
                     ))}
@@ -273,7 +273,7 @@ export default function B2BHomePage() {
               ========================================================================= */}
           <section className="py-14 lg:py-20 bg-gradient-to-b from-background to-muted/40">
             <div className="container">
-              <div className="relative overflow-hidden rounded-3xl border border-indigo-500/30 bg-gradient-to-br from-indigo-700 via-primary-700 to-violet-900 px-6 py-12 sm:px-12 text-white shadow-glow">
+              <div className="relative overflow-hidden rounded-3xl border border-primary-500/30 bg-gradient-to-br from-primary-600 via-primary-700 to-primary-900 px-6 py-12 sm:px-12 text-white shadow-glow">
                 <div
                   aria-hidden
                   className="pointer-events-none absolute inset-0 grid-bg bg-grid opacity-15"

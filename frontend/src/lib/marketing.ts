@@ -19,16 +19,27 @@ export interface LandingNavLink {
 }
 
 /**
- * Primary header navigation with direct real routes.
+ * Public B2C navigation links available WITHOUT login.
+ * (Job Openings and Competitions are removed; Exams is shown only after login.)
  */
-export const LANDING_NAV: LandingNavLink[] = [
-  { href: "/jobs", label: "Job Openings", badge: "Live" },
+export const LANDING_PUBLIC_NAV: LandingNavLink[] = [
+  { href: "/practice", label: "Practice Arena" },
+  { href: "/playground", label: "Compiler" },
+  { href: "/resume-builder", label: "Resume Suite" },
+];
+
+/**
+ * B2C navigation links shown AFTER login (includes Exams).
+ */
+export const LANDING_AUTH_NAV: LandingNavLink[] = [
   { href: "/practice", label: "Practice Arena" },
   { href: "/playground", label: "Compiler" },
   { href: "/exams", label: "Exams" },
   { href: "/resume-builder", label: "Resume Suite" },
-  { href: "/competitions", label: "Competitions" },
 ];
+
+/** Keep `LANDING_NAV` exported for compatibility, matching public guest nav. */
+export const LANDING_NAV: LandingNavLink[] = LANDING_PUBLIC_NAV;
 
 /**
  * Secondary routes / links shown in header navigation.
@@ -38,20 +49,18 @@ export const HEADER_ROUTE_LINKS: LandingNavLink[] = [
 ];
 
 /**
- * Navigation links shown to signed-in B2B users (Recruiter / Company / Admin)
- * or in the B2B navbar mode.
+ * Navigation links shown to signed-in B2B users (Recruiter / Company / Admin).
+ * Only shown after login; Job Openings and Competitions tabs are omitted.
  */
 export const B2B_WORKSPACE_NAV: LandingNavLink[] = [
   { href: "/recruiter/assessments", label: "Assessments" },
   { href: "/recruiter/interviews", label: "AI Interviews" },
-  { href: "/recruiter/jobs", label: "Job Openings" },
-  { href: "/recruiter/competitions", label: "Competitions" },
   { href: "/recruiter/candidates", label: "Candidates" },
   { href: "/recruiter/reports", label: "Reports" },
 ];
 
 /**
- * Section links shown to guests exploring the `/b2b` home page.
+ * Section links shown to guests exploring the `/b2b` home page (all public, no login required).
  */
 export const B2B_GUEST_NAV: LandingNavLink[] = [
   { href: "#features", label: "Capabilities" },
@@ -59,7 +68,6 @@ export const B2B_GUEST_NAV: LandingNavLink[] = [
   { href: "#workflow", label: "Hiring Flow" },
   { href: "#proctoring", label: "Proctoring" },
   { href: "#faq", label: "FAQ" },
-  { href: "/jobs", label: "Job Board" },
 ];
 
 const HOME_PATHS = new Set(["/", "/b2c", "/b2b"]);

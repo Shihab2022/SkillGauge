@@ -188,7 +188,7 @@
   }
 
   .gradient-text {
-    @apply bg-gradient-to-r from-primary-600 via-violet-600 to-sky-500 bg-clip-text text-transparent dark:from-primary-300 dark:via-violet-300 dark:to-sky-300;
+    @apply bg-gradient-to-r from-primary-600 via-primary-500 to-primary-400 bg-clip-text text-transparent dark:from-primary-300 dark:via-primary-400 dark:to-primary-200;
   }
 
   .glass {

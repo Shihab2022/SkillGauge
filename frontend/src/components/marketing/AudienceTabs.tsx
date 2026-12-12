@@ -43,7 +43,7 @@ const AUDIENCE_VISUALS: Record<
     subtitle: "Free Forever",
     image: "/images/features/practice-arena.jpg",
     imageAlt: "Developer workspace running coding tests in SkillGauge",
-    accentBg: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+    accentBg: "bg-primary-500/10 text-primary-600 dark:text-primary-400",
     pillText: "1,140+ Problems · 10 Runtimes · Free ATS Resume",
     bulletIcons: [Code2, Terminal, FileText, Award],
     highlights: ["Free for learners", "Zero local setup"],
@@ -53,7 +53,7 @@ const AUDIENCE_VISUALS: Record<
     subtitle: "Hiring Teams",
     image: "/images/features/ai-interviews.jpg",
     imageAlt: "Engineer completing a proctored AI video interview",
-    accentBg: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400",
+    accentBg: "bg-primary-500/10 text-primary-600 dark:text-primary-400",
     pillText: "AI Interviews · Proctoring · Hiring Pipeline",
     bulletIcons: [Video, ShieldCheck, Users, ClipboardList],
     highlights: ["99.8% clock integrity", "Pay per candidate"],
@@ -63,7 +63,7 @@ const AUDIENCE_VISUALS: Record<
     subtitle: "Campus & Cohorts",
     image: "/images/features/jobs-competitions.jpg",
     imageAlt: "Collaborative engineering workspace showing live contest leaderboard",
-    accentBg: "bg-violet-500/10 text-violet-600 dark:text-violet-400",
+    accentBg: "bg-primary-500/10 text-primary-600 dark:text-primary-400",
     pillText: "Live Leaderboards · Cohort Exams · CSV Reports",
     bulletIcons: [Users, Trophy, ShieldCheck, FileText],
     highlights: ["Instant grading", "Live contest ranks"],
@@ -117,12 +117,7 @@ export function AudienceTabs() {
                     {item.label}
                   </span>
                   <span
-                    className={cn(
-                      "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider",
-                      item.kind === "B2B"
-                        ? "bg-indigo-500/10 text-indigo-700 dark:text-indigo-300"
-                        : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
-                    )}
+                    className="shrink-0 rounded-full bg-primary-500/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary-700 dark:text-primary-300"
                   >
                     {item.kind}
                   </span>
@@ -142,7 +137,7 @@ export function AudienceTabs() {
           {/* Left Copy & Icon Feature Grid */}
           <div className="min-w-0 animate-fade-in" key={audience.id}>
             <div className="flex flex-wrap items-center gap-2">
-              <Badge tone={audience.kind === "B2B" ? "indigo" : "green"} size="sm">
+              <Badge tone="indigo" size="sm">
                 {audience.kind}
               </Badge>
               <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">

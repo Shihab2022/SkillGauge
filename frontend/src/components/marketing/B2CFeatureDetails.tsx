@@ -38,10 +38,10 @@ export function B2CFeatureDetails() {
       {/* Interactive Bento Micro-UI Grid */}
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-12">
         {/* CARD 1: Practice Arena (7 cols) */}
-        <div className="group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-gradient-to-b from-card via-card to-emerald-500/[0.03] p-5 sm:p-6 lg:col-span-7 lg:p-8 shadow-card transition-all duration-300 hover:border-emerald-500/40 hover:shadow-pop">
+        <div className="group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-gradient-to-b from-card via-card to-primary-500/[0.03] p-5 sm:p-6 lg:col-span-7 lg:p-8 shadow-card transition-all duration-300 hover:border-primary-500/40 hover:shadow-pop">
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2.5">
-              <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+              <span className="inline-flex items-center gap-2 rounded-full border border-primary-500/25 bg-primary-500/10 px-3 py-1 text-xs font-semibold text-primary-700 dark:text-primary-300">
                 <Code2 className="size-3.5" />
                 1,146+ Practice Challenges
               </span>
@@ -85,10 +85,10 @@ export function B2CFeatureDetails() {
               ))}
               <div className="pt-1.5 flex items-center justify-between text-[11px] text-muted-foreground px-1 font-mono">
                 <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="size-3.5 text-emerald-500" />
+                  <CheckCircle2 className="size-3.5 text-primary-500" />
                   12/12 Hidden Tests Passed · Progressive Hints Available
                 </span>
-                <span className="text-emerald-600 dark:text-emerald-400 font-bold">18ms</span>
+                <span className="text-primary-600 dark:text-primary-400 font-bold">18ms</span>
               </div>
             </div>
           </div>
@@ -108,14 +108,14 @@ export function B2CFeatureDetails() {
         </div>
 
         {/* CARD 2: ATS Resume Suite (5 cols) */}
-        <div className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-gradient-to-b from-card via-card to-blue-500/[0.03] p-6 lg:col-span-5 lg:p-8 shadow-card transition-all duration-300 hover:border-blue-500/40 hover:shadow-pop">
+        <div className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-gradient-to-b from-card via-card to-primary-500/[0.03] p-6 lg:col-span-5 lg:p-8 shadow-card transition-all duration-300 hover:border-primary-500/40 hover:shadow-pop">
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full border border-blue-500/25 bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-700 dark:text-blue-300">
+              <span className="inline-flex items-center gap-2 rounded-full border border-primary-500/25 bg-primary-500/10 px-3 py-1 text-xs font-semibold text-primary-700 dark:text-primary-300">
                 <FileText className="size-3.5" />
                 Career Suite · Guest Mode
               </span>
-              <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+              <span className="rounded-full bg-primary-500/15 border border-primary-500/30 px-2.5 py-0.5 text-[10px] font-bold text-primary-700 dark:text-primary-300">
                 No Sign-in Required
               </span>
             </div>
@@ -136,7 +136,7 @@ export function B2CFeatureDetails() {
                   </span>
                   <p className="text-xs font-bold text-foreground">Senior Full-Stack Engineer</p>
                 </div>
-                <div className="flex items-baseline gap-1 rounded-xl bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 text-emerald-600 dark:text-emerald-400">
+                <div className="flex items-baseline gap-1 rounded-xl bg-primary-500/15 border border-primary-500/30 px-3 py-1 text-primary-600 dark:text-primary-400">
                   <span className="text-2xl font-black">94</span>
                   <span className="text-xs font-bold">/100</span>
                 </div>
@@ -151,12 +151,12 @@ export function B2CFeatureDetails() {
                   <div key={row.label}>
                     <div className="flex justify-between text-[11px] font-medium text-foreground">
                       <span>{row.label}</span>
-                      <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                      <span className="font-mono font-bold text-primary-600 dark:text-primary-400">
                         {row.val}
                       </span>
                     </div>
                     <div className="mt-1 h-1.5 w-full rounded-full bg-muted overflow-hidden">
-                      <div className={cn("h-full rounded-full bg-emerald-500", row.w)} />
+                      <div className={cn("h-full rounded-full bg-primary-500", row.w)} />
                     </div>
                   </div>
                 ))}
@@ -182,10 +182,10 @@ export function B2CFeatureDetails() {
         </div>
 
         {/* CARD 3: 10-Language Compiler (4 cols) */}
-        <div className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-card p-6 lg:col-span-4 shadow-card transition-all duration-300 hover:border-indigo-500/40 hover:shadow-pop">
+        <div className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-card p-6 lg:col-span-4 shadow-card transition-all duration-300 hover:border-primary-500/40 hover:shadow-pop">
           <div>
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-2 rounded-full border border-indigo-500/25 bg-indigo-500/10 px-3 py-1 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+              <span className="inline-flex items-center gap-2 rounded-full border border-primary-500/25 bg-primary-500/10 px-3 py-1 text-xs font-semibold text-primary-700 dark:text-primary-300">
                 <Terminal className="size-3.5" />
                 In-Browser REPL
               </span>
@@ -205,11 +205,11 @@ export function B2CFeatureDetails() {
                 <span className="rounded-md bg-white/15 px-2 py-0.5 text-white font-bold">
                   Python 3.12 (WASM)
                 </span>
-                <span className="text-emerald-400 font-bold">READY</span>
+                <span className="text-primary-400 font-bold">READY</span>
               </div>
               <div className="pt-2.5 text-[11px] leading-relaxed space-y-1">
                 <p className="text-slate-400">&gt; import pyodide, sqlite3</p>
-                <p className="text-emerald-400 font-bold">&gt;&gt; CPython WASM initialized · 0ms</p>
+                <p className="text-primary-300 font-bold">&gt;&gt; CPython WASM initialized · 0ms</p>
               </div>
             </div>
           </div>
@@ -226,10 +226,10 @@ export function B2CFeatureDetails() {
         </div>
 
         {/* CARD 4: Tech Certification Exams (4 cols) */}
-        <div className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-card p-6 lg:col-span-4 shadow-card transition-all duration-300 hover:border-amber-500/40 hover:shadow-pop">
+        <div className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-card p-6 lg:col-span-4 shadow-card transition-all duration-300 hover:border-primary-500/40 hover:shadow-pop">
           <div>
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-2 rounded-full border border-amber-500/25 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
+              <span className="inline-flex items-center gap-2 rounded-full border border-primary-500/25 bg-primary-500/10 px-3 py-1 text-xs font-semibold text-primary-700 dark:text-primary-300">
                 <Timer className="size-3.5" />
                 9 Tech Banks
               </span>
@@ -247,7 +247,7 @@ export function B2CFeatureDetails() {
             <div className="mt-4 rounded-2xl border border-border/80 bg-muted/40 p-3.5 text-xs shadow-sm">
               <div className="flex items-center justify-between border-b border-border/70 pb-2">
                 <span className="font-bold text-foreground">React &amp; Next.js Exam</span>
-                <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="rounded-full bg-primary-500/15 border border-primary-500/30 px-2 py-0.5 text-[10px] font-bold text-primary-700 dark:text-primary-300">
                   PASSED
                 </span>
               </div>
@@ -270,14 +270,14 @@ export function B2CFeatureDetails() {
         </div>
 
         {/* CARD 5: Jobs & Competitions (4 cols) */}
-        <div className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-card p-6 lg:col-span-4 shadow-card transition-all duration-300 hover:border-rose-500/40 hover:shadow-pop">
+        <div className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-card p-6 lg:col-span-4 shadow-card transition-all duration-300 hover:border-primary-500/40 hover:shadow-pop">
           <div>
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-2 rounded-full border border-rose-500/25 bg-rose-500/10 px-3 py-1 text-xs font-semibold text-rose-700 dark:text-rose-300">
+              <span className="inline-flex items-center gap-2 rounded-full border border-primary-500/25 bg-primary-500/10 px-3 py-1 text-xs font-semibold text-primary-700 dark:text-primary-300">
                 <Trophy className="size-3.5" />
                 Contests &amp; Jobs
               </span>
-              <span className="flex items-center gap-1 font-mono text-[11px] text-rose-500 font-bold">
+              <span className="flex items-center gap-1 font-mono text-[11px] text-primary-600 dark:text-primary-400 font-bold">
                 <Flame className="size-3" />
                 Live Ranks
               </span>
@@ -303,7 +303,7 @@ export function B2CFeatureDetails() {
                   <span className="font-bold text-foreground">
                     {entry.medal} {entry.name}
                   </span>
-                  <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                  <span className="font-mono font-bold text-primary-600 dark:text-primary-400">
                     {entry.score}
                   </span>
                 </div>
@@ -362,7 +362,7 @@ export function B2CFeatureDetails() {
                           Feature {mod.number}
                         </span>
                         <div className="mt-0.5">
-                          <Badge tone={mod.tone} size="sm">
+                          <Badge tone="indigo" size="sm">
                             {mod.categoryLabel}
                           </Badge>
                         </div>
@@ -387,7 +387,7 @@ export function B2CFeatureDetails() {
                         key={bullet}
                         className="flex items-start gap-2 text-xs text-muted-foreground"
                       >
-                        <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-emerald-500" />
+                        <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-primary-500" />
                         <span className="leading-snug">{bullet}</span>
                       </li>
                     ))}

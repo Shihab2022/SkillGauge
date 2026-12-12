@@ -25,19 +25,19 @@ export function BentoFeatureShowcase() {
       {/* =========================================================================
           CARD 1: Proctored AI Video Interviews (Spans 7 cols on lg)
           ========================================================================= */}
-      <div className="group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-gradient-to-b from-card via-card to-violet-500/[0.03] p-5 sm:p-6 lg:col-span-7 lg:p-8 shadow-card transition-all duration-300 hover:border-violet-500/40 hover:shadow-pop">
+      <div className="group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-gradient-to-b from-card via-card to-primary-500/[0.03] p-5 sm:p-6 lg:col-span-7 lg:p-8 shadow-card transition-all duration-300 hover:border-primary-500/40 hover:shadow-pop">
         {/* Glow backdrop */}
-        <div className="pointer-events-none absolute -right-20 -top-20 size-80 rounded-full bg-violet-500/10 blur-3xl transition-opacity group-hover:opacity-100" />
+        <div className="pointer-events-none absolute -right-20 -top-20 size-80 rounded-full bg-primary-500/10 blur-3xl transition-opacity group-hover:opacity-100" />
 
         <div>
           {/* Top metadata */}
           <div className="flex flex-wrap items-center justify-between gap-2.5">
-            <span className="inline-flex items-center gap-2 rounded-full border border-violet-500/25 bg-violet-500/10 px-3 py-1 text-xs font-semibold text-violet-700 dark:text-violet-300 backdrop-blur-md">
+            <span className="inline-flex items-center gap-2 rounded-full border border-primary-500/25 bg-primary-500/10 px-3 py-1 text-xs font-semibold text-primary-700 dark:text-primary-300 backdrop-blur-md">
               <Video className="size-3.5" />
               Asynchronous Screening · AI Telemetry
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-500/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-rose-600 dark:text-rose-400 border border-rose-500/20">
-              <span className="size-1.5 rounded-full bg-rose-500 animate-ping" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-500/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-primary-600 dark:text-primary-400 border border-primary-500/20">
+              <span className="size-1.5 rounded-full bg-primary-500 animate-ping" />
               Live Computer Vision
             </span>
           </div>
@@ -166,16 +166,16 @@ export function BentoFeatureShowcase() {
       {/* =========================================================================
           CARD 2: Deterministic ATS Resume Suite (Spans 5 cols on lg)
           ========================================================================= */}
-      <div className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-gradient-to-b from-card via-card to-blue-500/[0.03] p-6 lg:col-span-5 lg:p-8 shadow-card transition-all duration-300 hover:border-blue-500/40 hover:shadow-pop">
-        <div className="pointer-events-none absolute -right-16 -top-16 size-72 rounded-full bg-blue-500/10 blur-3xl transition-opacity group-hover:opacity-100" />
+      <div className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-gradient-to-b from-card via-card to-primary-500/[0.03] p-6 lg:col-span-5 lg:p-8 shadow-card transition-all duration-300 hover:border-primary-500/40 hover:shadow-pop">
+        <div className="pointer-events-none absolute -right-16 -top-16 size-72 rounded-full bg-primary-500/10 blur-3xl transition-opacity group-hover:opacity-100" />
 
         <div>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-2 rounded-full border border-blue-500/25 bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-700 dark:text-blue-300 backdrop-blur-md">
+            <span className="inline-flex items-center gap-2 rounded-full border border-primary-500/25 bg-primary-500/10 px-3 py-1 text-xs font-semibold text-primary-700 dark:text-primary-300 backdrop-blur-md">
               <FileText className="size-3.5" />
               Career Suite · Guest Mode
             </span>
-            <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+            <span className="rounded-full bg-primary-500/15 border border-primary-500/30 px-2.5 py-0.5 text-[10px] font-bold text-primary-700 dark:text-primary-300">
               No Sign-in Required
             </span>
           </div>
@@ -286,10 +286,10 @@ export function BentoFeatureShowcase() {
       {/* =========================================================================
           CARD 3: 1,000+ Problem Practice Arena (Spans 4 cols on lg)
           ========================================================================= */}
-      <div className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-card p-6 lg:col-span-4 shadow-card transition-all duration-300 hover:border-emerald-500/40 hover:shadow-pop">
+      <div className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-card p-6 lg:col-span-4 shadow-card transition-all duration-300 hover:border-primary-500/40 hover:shadow-pop">
         <div>
           <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+            <span className="inline-flex items-center gap-2 rounded-full border border-primary-500/25 bg-primary-500/10 px-3 py-1 text-xs font-semibold text-primary-700 dark:text-primary-300">
               <Code2 className="size-3.5" />
               1,000+ Practice Bank
             </span>
@@ -349,10 +349,10 @@ export function BentoFeatureShowcase() {
       {/* =========================================================================
           CARD 4: 10-Language Online Compiler (Spans 4 cols on lg)
           ========================================================================= */}
-      <div className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-card p-6 lg:col-span-4 shadow-card transition-all duration-300 hover:border-indigo-500/40 hover:shadow-pop">
+      <div className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-card p-6 lg:col-span-4 shadow-card transition-all duration-300 hover:border-primary-500/40 hover:shadow-pop">
         <div>
           <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-2 rounded-full border border-indigo-500/25 bg-indigo-500/10 px-3 py-1 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+            <span className="inline-flex items-center gap-2 rounded-full border border-primary-500/25 bg-primary-500/10 px-3 py-1 text-xs font-semibold text-primary-700 dark:text-primary-300">
               <Terminal className="size-3.5" />
               In-Browser REPL
             </span>
@@ -398,10 +398,10 @@ export function BentoFeatureShowcase() {
       {/* =========================================================================
           CARD 5: Standardized Technology Exams (Spans 4 cols on lg)
           ========================================================================= */}
-      <div className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-card p-6 lg:col-span-4 shadow-card transition-all duration-300 hover:border-amber-500/40 hover:shadow-pop">
+      <div className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-card p-6 lg:col-span-4 shadow-card transition-all duration-300 hover:border-primary-500/40 hover:shadow-pop">
         <div>
           <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-2 rounded-full border border-amber-500/25 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
+            <span className="inline-flex items-center gap-2 rounded-full border border-primary-500/25 bg-primary-500/10 px-3 py-1 text-xs font-semibold text-primary-700 dark:text-primary-300">
               <Timer className="size-3.5" />
               Verifiable Scorecards
             </span>
@@ -448,10 +448,10 @@ export function BentoFeatureShowcase() {
       {/* =========================================================================
           CARD 6: Recruiter Candidate Pipeline (Spans 6 cols on lg)
           ========================================================================= */}
-      <div className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-card p-6 lg:col-span-6 shadow-card transition-all duration-300 hover:border-sky-500/40 hover:shadow-pop">
+      <div className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-card p-6 lg:col-span-6 shadow-card transition-all duration-300 hover:border-primary-500/40 hover:shadow-pop">
         <div>
           <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-2 rounded-full border border-sky-500/25 bg-sky-500/10 px-3 py-1 text-xs font-semibold text-sky-700 dark:text-sky-300">
+            <span className="inline-flex items-center gap-2 rounded-full border border-primary-500/25 bg-primary-500/10 px-3 py-1 text-xs font-semibold text-primary-700 dark:text-primary-300">
               <Users className="size-3.5" />
               Recruiter &amp; Team Workspaces
             </span>
@@ -505,14 +505,14 @@ export function BentoFeatureShowcase() {
       {/* =========================================================================
           CARD 7: Live Hackathons & Competitions (Spans 6 cols on lg)
           ========================================================================= */}
-      <div className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-card p-6 lg:col-span-6 shadow-card transition-all duration-300 hover:border-rose-500/40 hover:shadow-pop">
+      <div className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-card p-6 lg:col-span-6 shadow-card transition-all duration-300 hover:border-primary-500/40 hover:shadow-pop">
         <div>
           <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-2 rounded-full border border-rose-500/25 bg-rose-500/10 px-3 py-1 text-xs font-semibold text-rose-700 dark:text-rose-300">
+            <span className="inline-flex items-center gap-2 rounded-full border border-primary-500/25 bg-primary-500/10 px-3 py-1 text-xs font-semibold text-primary-700 dark:text-primary-300">
               <Trophy className="size-3.5" />
               Synchronized Contests
             </span>
-            <span className="flex items-center gap-1 font-mono text-[11px] text-rose-500 font-bold">
+            <span className="flex items-center gap-1 font-mono text-[11px] text-primary-600 dark:text-primary-400 font-bold">
               <Flame className="size-3" />
               Live Leaderboard
             </span>

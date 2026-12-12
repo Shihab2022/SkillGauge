@@ -3,14 +3,12 @@
 import Link from "next/link";
 import {
   ArrowRight,
-  Briefcase,
   Building2,
   ClipboardList,
   Code2,
   FileText,
   LayoutDashboard,
   UserPlus,
-  Video,
 } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -18,8 +16,6 @@ import { dashboardPathForRole } from "@/lib/constants";
 import { useCurrentUser } from "@/store/auth";
 
 export function B2CHeroCtas() {
-  const user = useCurrentUser();
-
   return (
     <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
       <Button asChild size="lg" className="shadow-pop group w-full sm:w-auto">
@@ -39,16 +35,9 @@ export function B2CHeroCtas() {
         <Link href="/resume-builder">
           <FileText className="size-4 text-primary-500" />
           Build ATS Resume
-          <Badge tone="green" size="sm" className="ml-1 py-0 px-1.5 text-[10px]">
+          <Badge tone="indigo" size="sm" className="ml-1 py-0 px-1.5 text-[10px]">
             Guest Mode
           </Badge>
-        </Link>
-      </Button>
-
-      <Button asChild size="lg" variant="ghost" className="w-full sm:w-auto">
-        <Link href={user ? dashboardPathForRole(user.role) : "/jobs"}>
-          {user ? <LayoutDashboard className="size-4" /> : <Briefcase className="size-4" />}
-          {user ? "My Dashboard" : "Browse Job Openings"}
         </Link>
       </Button>
     </div>
@@ -105,13 +94,6 @@ export function B2BHeroCtas() {
             Manage Assessments
           </Link>
         </Button>
-
-        <Button asChild size="lg" variant="ghost" className="w-full sm:w-auto">
-          <Link href="/recruiter/interviews">
-            <Video className="size-4" />
-            AI Video Interviews
-          </Link>
-        </Button>
       </div>
     );
   }
@@ -136,10 +118,6 @@ export function B2BHeroCtas() {
           <UserPlus className="size-4 text-primary-500" />
           Join with Team Code
         </Link>
-      </Button>
-
-      <Button asChild size="lg" variant="ghost" className="w-full sm:w-auto">
-        <Link href="/login">Sign In to Workspace</Link>
       </Button>
     </div>
   );

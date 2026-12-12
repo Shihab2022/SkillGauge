@@ -53,10 +53,10 @@ export function B2CHeroShowcase() {
             SkillGauge Developer Workspace
           </span>
         </div>
-        <div className="flex shrink-0 items-center gap-1.5 text-[11px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
+        <div className="flex shrink-0 items-center gap-1.5 text-[11px] font-mono text-primary-600 dark:text-primary-400 font-semibold">
           <span className="relative flex size-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary-400 opacity-75" />
+            <span className="relative inline-flex size-2 rounded-full bg-primary-500" />
           </span>
           <span>Free B2C</span>
         </div>
@@ -89,7 +89,7 @@ export function B2CHeroShowcase() {
                       "rounded px-1 py-0.2 text-[10px] font-bold hidden md:inline",
                       isActive
                         ? "bg-white/20 text-white"
-                        : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+                        : "bg-primary-500/15 text-primary-600 dark:text-primary-400",
                     )}
                   >
                     {tab.badge}
@@ -131,7 +131,7 @@ export function B2CHeroShowcase() {
                   Full-Stack Engineer Resume
                 </h4>
               </div>
-              <div className="flex items-baseline gap-1 rounded-xl bg-emerald-500/10 px-3 py-1 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
+              <div className="flex items-baseline gap-1 rounded-xl bg-primary-500/10 px-3 py-1 text-primary-600 dark:text-primary-400 border border-primary-500/20 shrink-0">
                 <span className="text-xl sm:text-2xl font-black">94</span>
                 <span className="text-xs font-semibold">/100</span>
               </div>
@@ -147,10 +147,10 @@ export function B2CHeroShowcase() {
                 <div key={bar.label}>
                   <div className="flex justify-between text-[11px] font-medium text-foreground">
                     <span>{bar.label}</span>
-                    <span className="text-emerald-600 dark:text-emerald-400 font-bold">{bar.pct}</span>
+                    <span className="text-primary-600 dark:text-primary-400 font-bold">{bar.pct}</span>
                   </div>
                   <div className="mt-1 h-1.5 w-full rounded-full bg-muted overflow-hidden">
-                    <div className={cn("h-full rounded-full bg-emerald-500", bar.width)} />
+                    <div className={cn("h-full rounded-full bg-primary-500", bar.width)} />
                   </div>
                 </div>
               ))}
@@ -162,11 +162,11 @@ export function B2CHeroShowcase() {
               </p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {["TypeScript", "React", "Node.js", "PostgreSQL"].map((kw) => (
-                  <Badge key={kw} tone="green" size="sm">
+                  <Badge key={kw} tone="indigo" size="sm">
                     ✓ {kw}
                   </Badge>
                 ))}
-                <Badge tone="amber" size="sm">
+                <Badge tone="slate" size="sm">
                   + Add: Redis
                 </Badge>
               </div>
@@ -201,14 +201,14 @@ export function B2CHeroShowcase() {
           <div className="rounded-xl border border-border bg-muted/30 p-3.5 sm:p-4 space-y-3">
             <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
               <div>
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-primary-600 dark:text-primary-400">
                   Verified Tech Scorecard
                 </span>
                 <h4 className="text-sm font-bold text-foreground">
                   React &amp; Next.js Certification
                 </h4>
               </div>
-              <Badge tone="green" size="sm">
+              <Badge tone="indigo" size="sm">
                 PASSED · 96%
               </Badge>
             </div>
@@ -219,7 +219,7 @@ export function B2CHeroShowcase() {
                 <div className="text-[11px] text-muted-foreground">Correct MCQs</div>
               </div>
               <div className="rounded-lg border border-border bg-card p-2.5">
-                <div className="font-mono text-base font-bold text-emerald-600 dark:text-emerald-400">
+                <div className="font-mono text-base font-bold text-primary-600 dark:text-primary-400">
                   Top 4%
                 </div>
                 <div className="text-[11px] text-muted-foreground">Percentile</div>
@@ -233,14 +233,14 @@ export function B2CHeroShowcase() {
             <div className="space-y-1.5 rounded-lg border border-border bg-card p-3 text-xs">
               <div className="flex items-center justify-between text-[11px]">
                 <span className="flex items-center gap-1.5 text-muted-foreground">
-                  <CheckCircle2 className="size-3.5 text-emerald-500" />
+                  <CheckCircle2 className="size-3.5 text-primary-500" />
                   9 Technology Exam Banks (1,195 MCQs)
                 </span>
                 <span className="font-mono text-foreground font-semibold">Auto-graded</span>
               </div>
               <div className="flex items-center justify-between text-[11px]">
                 <span className="flex items-center gap-1.5 text-muted-foreground">
-                  <Timer className="size-3.5 text-amber-500" />
+                  <Timer className="size-3.5 text-primary-500" />
                   Randomized Question &amp; Option Order
                 </span>
                 <span className="font-mono text-foreground font-semibold">Timed</span>

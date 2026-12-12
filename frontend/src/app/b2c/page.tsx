@@ -61,7 +61,7 @@ export default function B2CHomePage() {
             />
             <div
               aria-hidden
-              className="pointer-events-none absolute -top-40 left-1/2 h-[32rem] w-[42rem] -translate-x-1/2 rounded-full bg-gradient-to-tr from-emerald-500/20 via-primary-500/15 to-sky-400/20 blur-3xl opacity-80"
+              className="pointer-events-none absolute -top-40 left-1/2 h-[32rem] w-[42rem] -translate-x-1/2 rounded-full bg-gradient-to-tr from-primary-600/20 via-primary-500/15 to-primary-400/20 blur-3xl opacity-80"
             />
 
             <div className="container relative py-10 sm:py-14 lg:py-20">
@@ -69,16 +69,16 @@ export default function B2CHomePage() {
                 <div className="min-w-0 animate-fade-up">
                   <Link
                     href="#features"
-                    className="group inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-300 shadow-sm backdrop-blur-md transition-all hover:border-emerald-500/50 hover:bg-emerald-500/15"
+                    className="group inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-primary-500/30 bg-primary-500/10 px-3 py-1.5 text-xs font-medium text-primary-700 dark:text-primary-300 shadow-sm backdrop-blur-md transition-all hover:border-primary-500/50 hover:bg-primary-500/15"
                   >
                     <span className="relative flex size-2 shrink-0">
-                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                      <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary-400 opacity-75" />
+                      <span className="relative inline-flex size-2 rounded-full bg-primary-500" />
                     </span>
                     <span className="font-semibold text-foreground">B2C · For Developers</span>
                     <span className="text-muted-foreground">·</span>
-                    <span>Practice, ATS Resume &amp; Jobs</span>
-                    <ArrowRight className="size-3 shrink-0 text-emerald-600 dark:text-emerald-400 transition-transform group-hover:translate-x-0.5" />
+                    <span>Practice, ATS Resume &amp; Certifications</span>
+                    <ArrowRight className="size-3 shrink-0 text-primary-600 dark:text-primary-400 transition-transform group-hover:translate-x-0.5" />
                   </Link>
 
                   <h1 className="mt-5 text-3xl font-extrabold leading-[1.1] tracking-tight text-balance sm:text-4xl md:text-5xl">
@@ -96,16 +96,16 @@ export default function B2CHomePage() {
 
                   <ul className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
                     <li className="flex items-center gap-1.5">
-                      <CheckCircle2 className="size-4 shrink-0 text-emerald-500" />
+                      <CheckCircle2 className="size-4 shrink-0 text-primary-500" />
                       <span>Free forever for developers</span>
                     </li>
                     <li className="flex items-center gap-1.5">
-                      <CheckCircle2 className="size-4 shrink-0 text-emerald-500" />
+                      <CheckCircle2 className="size-4 shrink-0 text-primary-500" />
                       <span>Guest Mode compiler &amp; ATS resume</span>
                     </li>
                     <li className="flex items-center gap-1.5">
-                      <CheckCircle2 className="size-4 shrink-0 text-emerald-500" />
-                      <span>Verified scorecards &amp; live contests</span>
+                      <CheckCircle2 className="size-4 shrink-0 text-primary-500" />
+                      <span>Verified scorecards &amp; certifications</span>
                     </li>
                   </ul>
                 </div>
@@ -126,7 +126,7 @@ export default function B2CHomePage() {
                       key={stat.label}
                       className="flex items-center gap-3 rounded-2xl border border-border/60 bg-card/70 p-3.5 sm:p-4 backdrop-blur-sm"
                     >
-                      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-500/10 text-primary-600 dark:text-primary-400">
                         <Icon className="size-5" />
                       </span>
                       <div className="min-w-0">
@@ -245,7 +245,7 @@ export default function B2CHomePage() {
               ========================================================================= */}
           <section className="py-14 lg:py-20 bg-gradient-to-b from-background to-muted/40">
             <div className="container">
-              <div className="relative overflow-hidden rounded-3xl border border-primary-500/30 bg-gradient-to-br from-emerald-600 via-primary-700 to-indigo-900 px-6 py-12 sm:px-12 text-white shadow-glow">
+              <div className="relative overflow-hidden rounded-3xl border border-primary-500/30 bg-gradient-to-br from-primary-600 via-primary-700 to-primary-900 px-6 py-12 sm:px-12 text-white shadow-glow">
                 <div
                   aria-hidden
                   className="pointer-events-none absolute inset-0 grid-bg bg-grid opacity-15"

@@ -12,7 +12,6 @@ import {
   Layers,
   Terminal,
 } from "lucide-react";
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { AudienceTabs } from "@/components/marketing/AudienceTabs";
 import { BentoFeatureShowcase } from "@/components/marketing/BentoFeatureShowcase";
@@ -62,7 +61,7 @@ export default function HomePage() {
           />
           <div
             aria-hidden
-            className="pointer-events-none absolute -top-40 left-1/2 h-[32rem] w-[42rem] -translate-x-1/2 rounded-full bg-gradient-to-tr from-primary-600/20 via-violet-500/15 to-sky-400/20 blur-3xl opacity-80"
+            className="pointer-events-none absolute -top-40 left-1/2 h-[32rem] w-[42rem] -translate-x-1/2 rounded-full bg-gradient-to-tr from-primary-600/20 via-primary-500/15 to-primary-400/20 blur-3xl opacity-80"
           />
 
           <div className="container relative py-10 sm:py-14 lg:py-20">
@@ -74,8 +73,8 @@ export default function HomePage() {
                   className="group inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-primary-500/30 bg-primary-500/10 px-3 py-1.5 text-xs font-medium text-primary-700 dark:text-primary-300 shadow-sm backdrop-blur-md transition-all hover:border-primary-500/50 hover:bg-primary-500/15"
                 >
                   <span className="relative flex size-2 shrink-0">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary-400 opacity-75" />
+                    <span className="relative inline-flex size-2 rounded-full bg-primary-500" />
                   </span>
                   <span className="font-semibold text-foreground">All-in-One Platform</span>
                   <span className="text-muted-foreground">·</span>
@@ -93,7 +92,7 @@ export default function HomePage() {
                   certifications, or run AI video interviews—all in your browser.
                 </p>
 
-                {/* Main Action CTAs (Previous Button Names, Fully Responsive) */}
+                {/* Main Action CTAs (2 Buttons) */}
                 <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
                   <Button asChild size="lg" className="shadow-pop group w-full sm:w-auto">
                     <Link href="/practice">
@@ -109,18 +108,8 @@ export default function HomePage() {
                     variant="outline"
                     className="w-full sm:w-auto border-border/80 bg-card/70 backdrop-blur-sm hover:border-primary-500/40"
                   >
-                    <Link href="/resume-builder">
-                      <FileText className="size-4 text-primary-500" />
-                      Build ATS Resume
-                      <Badge tone="green" size="sm" className="ml-1 py-0 px-1.5 text-[10px]">
-                        Guest Mode
-                      </Badge>
-                    </Link>
-                  </Button>
-
-                  <Button asChild size="lg" variant="ghost" className="w-full sm:w-auto">
                     <Link href="/register/company">
-                      <Building2 className="size-4" />
+                      <Building2 className="size-4 text-primary-500" />
                       For Companies &amp; Teams
                     </Link>
                   </Button>
@@ -129,15 +118,15 @@ export default function HomePage() {
                 {/* Key Guarantees */}
                 <ul className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
                   <li className="flex items-center gap-1.5">
-                    <CheckCircle2 className="size-4 shrink-0 text-emerald-500" />
+                    <CheckCircle2 className="size-4 shrink-0 text-primary-500" />
                     <span>Free for developers</span>
                   </li>
                   <li className="flex items-center gap-1.5">
-                    <CheckCircle2 className="size-4 shrink-0 text-emerald-500" />
+                    <CheckCircle2 className="size-4 shrink-0 text-primary-500" />
                     <span>Runs in any browser</span>
                   </li>
                   <li className="flex items-center gap-1.5">
-                    <CheckCircle2 className="size-4 shrink-0 text-emerald-500" />
+                    <CheckCircle2 className="size-4 shrink-0 text-primary-500" />
                     <span>Smart anti-cheat proctoring</span>
                   </li>
                 </ul>
@@ -296,7 +285,7 @@ export default function HomePage() {
             ========================================================================= */}
         <section className="py-14 lg:py-20 bg-gradient-to-b from-background to-muted/40">
           <div className="container">
-            <div className="relative overflow-hidden rounded-3xl border border-primary-500/30 bg-gradient-to-br from-primary-600 via-primary-700 to-violet-900 px-6 py-12 sm:px-12 text-white shadow-glow">
+            <div className="relative overflow-hidden rounded-3xl border border-primary-500/30 bg-gradient-to-br from-primary-600 via-primary-700 to-primary-900 px-6 py-12 sm:px-12 text-white shadow-glow">
               <div
                 aria-hidden
                 className="pointer-events-none absolute inset-0 grid-bg bg-grid opacity-15"

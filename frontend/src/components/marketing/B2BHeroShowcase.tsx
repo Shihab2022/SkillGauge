@@ -56,10 +56,10 @@ export function B2BHeroShowcase() {
             SkillGauge Hiring Command Center
           </span>
         </div>
-        <div className="flex shrink-0 items-center gap-1.5 text-[11px] font-mono text-indigo-600 dark:text-indigo-400 font-semibold">
+        <div className="flex shrink-0 items-center gap-1.5 text-[11px] font-mono text-primary-600 dark:text-primary-400 font-semibold">
           <span className="relative flex size-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-indigo-400 opacity-75" />
-            <span className="relative inline-flex size-2 rounded-full bg-indigo-500" />
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary-400 opacity-75" />
+            <span className="relative inline-flex size-2 rounded-full bg-primary-500" />
           </span>
           <span>B2B Suite</span>
         </div>
@@ -92,7 +92,7 @@ export function B2BHeroShowcase() {
                       "rounded px-1 py-0.2 text-[10px] font-bold hidden md:inline",
                       isActive
                         ? "bg-white/20 text-white"
-                        : "bg-indigo-500/15 text-indigo-600 dark:text-indigo-400",
+                        : "bg-primary-500/15 text-primary-600 dark:text-primary-400",
                     )}
                   >
                     {tab.badge}
@@ -192,7 +192,7 @@ export function B2BHeroShowcase() {
           <div className="rounded-xl border border-border bg-muted/30 p-3.5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
               <div>
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-primary-600 dark:text-primary-400">
                   Multi-Format Assessment
                 </span>
                 <h4 className="text-sm font-bold text-foreground">
@@ -210,19 +210,19 @@ export function B2BHeroShowcase() {
                   type: "CODING",
                   title: "Rate Limiter Sliding Window",
                   meta: "Hidden tests · 40 pts",
-                  tone: "green" as const,
+                  tone: "indigo" as const,
                 },
                 {
                   type: "MCQ",
                   title: "15 Randomized PostgreSQL & Redis MCQs",
                   meta: "Auto-graded · 30 pts",
-                  tone: "amber" as const,
+                  tone: "indigo" as const,
                 },
                 {
                   type: "WRITTEN",
                   title: "Zero-Downtime Schema Migration Plan",
                   meta: "Manual review queue · 30 pts",
-                  tone: "blue" as const,
+                  tone: "indigo" as const,
                 },
               ].map((task) => (
                 <div
@@ -244,7 +244,7 @@ export function B2BHeroShowcase() {
 
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/70 bg-card px-3 py-2 text-[11px] text-muted-foreground">
               <span>Lifecycle: Draft → Published → Active → Closed</span>
-              <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+              <span className="font-mono font-semibold text-primary-600 dark:text-primary-400">
                 Pass Mark: 70%
               </span>
             </div>
@@ -277,7 +277,7 @@ export function B2BHeroShowcase() {
                   Q4 Platform Engineering Cohort
                 </h4>
               </div>
-              <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 text-[11px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
+              <span className="rounded-md bg-primary-500/15 px-2 py-0.5 text-[11px] font-mono font-bold text-primary-600 dark:text-primary-400">
                 CSV Ready
               </span>
             </div>
@@ -286,8 +286,8 @@ export function B2BHeroShowcase() {
               {[
                 { label: "Invited", count: "48", style: "bg-card text-foreground" },
                 { label: "Completed", count: "31", style: "bg-card text-foreground" },
-                { label: "Shortlisted", count: "9", style: "bg-primary-500/15 text-primary-600 dark:text-primary-400 border-primary-500/30" },
-                { label: "Hired", count: "3", style: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30" },
+                { label: "Shortlisted", count: "9", style: "bg-primary-500/10 text-primary-600 dark:text-primary-400 border-primary-500/30" },
+                { label: "Hired", count: "3", style: "bg-primary-500/20 text-primary-700 dark:text-primary-300 border-primary-500/40" },
               ].map((stage) => (
                 <div
                   key={stage.label}

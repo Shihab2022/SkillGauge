@@ -187,15 +187,15 @@ export function PlatformWorkflow({ lockedRole }: { lockedRole?: WorkflowRole } =
 
         {/* Pill Toggle for Developer vs Company (hidden when locked to a single audience) */}
         {lockedRole ? (
-          <div className="inline-flex items-center gap-2 self-start sm:self-center rounded-full border border-border bg-muted/60 px-3.5 py-1.5 text-xs font-semibold text-foreground">
+          <div className="inline-flex items-center gap-2 self-start sm:self-center rounded-full border border-primary-500/25 bg-primary-500/10 px-3.5 py-1.5 text-xs font-semibold text-primary-700 dark:text-primary-300">
             {lockedRole === "developer" ? (
               <>
-                <UserRound className="size-4 text-emerald-500" />
+                <UserRound className="size-4 text-primary-600 dark:text-primary-400" />
                 <span>B2C · Developer Path</span>
               </>
             ) : (
               <>
-                <Building2 className="size-4 text-indigo-500" />
+                <Building2 className="size-4 text-primary-600 dark:text-primary-400" />
                 <span>B2B · Enterprise &amp; Campus</span>
               </>
             )}
@@ -217,7 +217,7 @@ export function PlatformWorkflow({ lockedRole }: { lockedRole?: WorkflowRole } =
             >
               <UserRound className="size-4 text-primary-500 shrink-0" />
               <span>For Developers</span>
-              <span className="rounded-full bg-emerald-500/15 px-1.5 py-0.2 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+              <span className="rounded-full bg-primary-500/15 px-1.5 py-0.2 text-[10px] font-bold text-primary-600 dark:text-primary-400">
                 Free
               </span>
             </button>
@@ -237,7 +237,7 @@ export function PlatformWorkflow({ lockedRole }: { lockedRole?: WorkflowRole } =
             >
               <Building2 className="size-4 text-primary-500 shrink-0" />
               <span>For Teams &amp; Recruiters</span>
-              <span className="rounded-full bg-indigo-500/15 px-1.5 py-0.2 text-[10px] font-bold text-indigo-600 dark:text-indigo-400">
+              <span className="rounded-full bg-primary-500/15 px-1.5 py-0.2 text-[10px] font-bold text-primary-600 dark:text-primary-400">
                 B2B
               </span>
             </button>

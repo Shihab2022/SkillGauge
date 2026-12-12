@@ -58,15 +58,15 @@ export function B2BFeatureDetails() {
       {/* Interactive Bento Micro-UI Grid */}
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-12">
         {/* CARD 1: Proctored AI Video Interviews (7 cols) */}
-        <div className="group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-gradient-to-b from-card via-card to-violet-500/[0.03] p-5 sm:p-6 lg:col-span-7 lg:p-8 shadow-card transition-all duration-300 hover:border-violet-500/40 hover:shadow-pop">
+        <div className="group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-gradient-to-b from-card via-card to-primary-500/[0.03] p-5 sm:p-6 lg:col-span-7 lg:p-8 shadow-card transition-all duration-300 hover:border-primary-500/40 hover:shadow-pop">
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2.5">
-              <span className="inline-flex items-center gap-2 rounded-full border border-violet-500/25 bg-violet-500/10 px-3 py-1 text-xs font-semibold text-violet-700 dark:text-violet-300">
+              <span className="inline-flex items-center gap-2 rounded-full border border-primary-500/25 bg-primary-500/10 px-3 py-1 text-xs font-semibold text-primary-700 dark:text-primary-300">
                 <Video className="size-3.5" />
                 Asynchronous Screening · AI Telemetry
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-500/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-rose-600 dark:text-rose-400 border border-rose-500/20">
-                <span className="size-1.5 rounded-full bg-rose-500 animate-ping" />
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-500/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-primary-600 dark:text-primary-400 border border-primary-500/20">
+                <span className="size-1.5 rounded-full bg-primary-500 animate-ping" />
                 Live Computer Vision
               </span>
             </div>
@@ -93,7 +93,7 @@ export function B2BFeatureDetails() {
                     Q2: &quot;Explain caching strategies with Redis &amp; PostgreSQL&quot;
                   </span>
                 </div>
-                <span className="hidden sm:inline-flex shrink-0 rounded-md bg-violet-500/20 px-2 py-0.5 text-[10px] font-mono font-bold text-violet-300 border border-violet-500/30">
+                <span className="hidden sm:inline-flex shrink-0 rounded-md bg-primary-500/20 px-2 py-0.5 text-[10px] font-mono font-bold text-primary-300 border border-primary-500/30">
                   PROCTOR ACTIVE
                 </span>
               </div>
@@ -154,14 +154,14 @@ export function B2BFeatureDetails() {
         </div>
 
         {/* CARD 2: Multi-Format Assessments (5 cols) */}
-        <div className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-gradient-to-b from-card via-card to-indigo-500/[0.03] p-6 lg:col-span-5 lg:p-8 shadow-card transition-all duration-300 hover:border-indigo-500/40 hover:shadow-pop">
+        <div className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-gradient-to-b from-card via-card to-primary-500/[0.03] p-6 lg:col-span-5 lg:p-8 shadow-card transition-all duration-300 hover:border-primary-500/40 hover:shadow-pop">
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full border border-indigo-500/25 bg-indigo-500/10 px-3 py-1 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+              <span className="inline-flex items-center gap-2 rounded-full border border-primary-500/25 bg-primary-500/10 px-3 py-1 text-xs font-semibold text-primary-700 dark:text-primary-300">
                 <ClipboardList className="size-3.5" />
                 Assessment Engine
               </span>
-              <span className="rounded-full bg-indigo-500/15 border border-indigo-500/30 px-2.5 py-0.5 text-[10px] font-bold text-indigo-600 dark:text-indigo-400">
+              <span className="rounded-full bg-primary-500/15 border border-primary-500/30 px-2.5 py-0.5 text-[10px] font-bold text-primary-700 dark:text-primary-300">
                 Hybrid Grading
               </span>
             </div>
@@ -210,10 +210,10 @@ export function B2BFeatureDetails() {
         </div>
 
         {/* CARD 3: Candidate Pipeline & CSV Reports (6 cols) */}
-        <div className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-card p-6 lg:col-span-6 shadow-card transition-all duration-300 hover:border-sky-500/40 hover:shadow-pop">
+        <div className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-card p-6 lg:col-span-6 shadow-card transition-all duration-300 hover:border-primary-500/40 hover:shadow-pop">
           <div>
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-2 rounded-full border border-sky-500/25 bg-sky-500/10 px-3 py-1 text-xs font-semibold text-sky-700 dark:text-sky-300">
+              <span className="inline-flex items-center gap-2 rounded-full border border-primary-500/25 bg-primary-500/10 px-3 py-1 text-xs font-semibold text-primary-700 dark:text-primary-300">
                 <Users className="size-3.5" />
                 Recruiter &amp; Team Workspaces
               </span>
@@ -242,7 +242,7 @@ export function B2BFeatureDetails() {
                   <span className="block text-sm font-bold">9</span>
                   <span className="font-bold">Shortlisted</span>
                 </div>
-                <div className="rounded-xl bg-emerald-500/15 p-2 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400">
+                <div className="rounded-xl bg-primary-500/20 p-2 border border-primary-500/40 text-primary-700 dark:text-primary-300">
                   <span className="block text-sm font-bold">3</span>
                   <span className="font-bold">Hired</span>
                 </div>
@@ -264,15 +264,15 @@ export function B2BFeatureDetails() {
         {/* CARD 4: Server-Authoritative Anti-Cheat & Contests (6 cols) */}
         <div
           id="proctoring"
-          className="scroll-mt-24 group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-card p-6 lg:col-span-6 shadow-card transition-all duration-300 hover:border-rose-500/40 hover:shadow-pop"
+          className="scroll-mt-24 group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border/80 bg-card p-6 lg:col-span-6 shadow-card transition-all duration-300 hover:border-primary-500/40 hover:shadow-pop"
         >
           <div>
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-2 rounded-full border border-rose-500/25 bg-rose-500/10 px-3 py-1 text-xs font-semibold text-rose-700 dark:text-rose-300">
+              <span className="inline-flex items-center gap-2 rounded-full border border-primary-500/25 bg-primary-500/10 px-3 py-1 text-xs font-semibold text-primary-700 dark:text-primary-300">
                 <ShieldCheck className="size-3.5" />
                 5-Layer Proctoring &amp; Contests
               </span>
-              <span className="font-mono text-[11px] text-rose-500 font-bold">
+              <span className="font-mono text-[11px] text-primary-600 dark:text-primary-400 font-bold">
                 0ms Clock Drift
               </span>
             </div>
@@ -288,7 +288,7 @@ export function B2BFeatureDetails() {
             <div className="mt-4 grid gap-2 sm:grid-cols-2 text-xs">
               <div className="rounded-xl border border-border/70 bg-muted/40 p-3">
                 <div className="flex items-center gap-1.5 font-bold text-foreground">
-                  <Lock className="size-3.5 text-rose-500" />
+                  <Lock className="size-3.5 text-primary-500" />
                   <span>Integrity Signals</span>
                 </div>
                 <p className="mt-1 text-[11px] text-muted-foreground">
@@ -297,7 +297,7 @@ export function B2BFeatureDetails() {
               </div>
               <div className="rounded-xl border border-border/70 bg-muted/40 p-3">
                 <div className="flex items-center gap-1.5 font-bold text-foreground">
-                  <Trophy className="size-3.5 text-amber-500" />
+                  <Trophy className="size-3.5 text-primary-500" />
                   <span>Live Contests</span>
                 </div>
                 <p className="mt-1 text-[11px] text-muted-foreground">
@@ -354,7 +354,7 @@ export function B2BFeatureDetails() {
                           Module {mod.number}
                         </span>
                         <div className="mt-0.5">
-                          <Badge tone={mod.tone} size="sm">
+                          <Badge tone="indigo" size="sm">
                             {mod.categoryLabel}
                           </Badge>
                         </div>
@@ -379,7 +379,7 @@ export function B2BFeatureDetails() {
                         key={bullet}
                         className="flex items-start gap-2 text-xs text-muted-foreground"
                       >
-                        <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-emerald-500" />
+                        <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-primary-500" />
                         <span className="leading-snug">{bullet}</span>
                       </li>
                     ))}

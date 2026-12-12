@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   Building2,
+  Check,
+  ChevronDown,
   LayoutDashboard,
   LayoutGrid,
   LogOut,
@@ -30,7 +32,8 @@ import {
   B2B_GUEST_NAV,
   B2B_WORKSPACE_NAV,
   HEADER_ROUTE_LINKS,
-  LANDING_NAV,
+  LANDING_AUTH_NAV,
+  LANDING_PUBLIC_NAV,
   resolveNavHref,
 } from "@/lib/marketing";
 import { cn } from "@/lib/utils";
@@ -38,31 +41,52 @@ import { useCurrentUser } from "@/store/auth";
 
 /** Shared styling for a desktop header link (landing anchor or real route). */
 const NAV_LINK_CLASS =
-  "whitespace-nowrap rounded-lg px-2 py-1.5 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground xl:px-2.5 xl:text-sm";
+  "whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground";
 
 /** Mobile drawer equivalent of `NAV_LINK_CLASS`. */
 const MOBILE_LINK_CLASS =
   "block rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground";
 
 const HOME_MODE_SWITCHES = [
-  { href: "/", label: "All", title: "Overview (B2C + B2B)", icon: LayoutGrid },
-  { href: "/b2c", label: "B2C", title: "For Developers & Candidates (B2C)", icon: UserRound },
-  { href: "/b2b", label: "B2B", title: "For Companies & Teams (B2B)", icon: Building2 },
+  {
+    href: "/",
+    shortLabel: "Overview",
+    label: "Overview (All)",
+    description: "Combined B2C & B2B platform",
+    icon: LayoutGrid,
+  },
+  {
+    href: "/b2c",
+    shortLabel: "B2C",
+    label: "For Developers (B2C)",
+    description: "Practice, compiler & ATS resume",
+    icon: UserRound,
+  },
+  {
+    href: "/b2b",
+    shortLabel: "B2B",
+    label: "For Teams (B2B)",
+    description: "Assessments & AI video interviews",
+    icon: Building2,
+  },
 ] as const;
 
 /**
  * Sticky marketing header.
  *
- * Guests can switch between the combined home (`/`), B2C (`/b2c`), and B2B (`/b2b`)
- * pages directly from the navbar. Signed-in B2C and B2B users are scoped strictly
- * to their respective home view and navigation.
+ * Guests can switch between Overview (`/`), B2C (`/b2c`), and B2B (`/b2b`)
+ * via a navbar dropdown. Signed-in B2C and B2B users see only their allowed
+ * home view and authenticated tabs.
  */
 export function SiteHeader() {
   const user = useCurrentUser();
   const pathname = usePathname();
   const logout = useLogout();
   const [open, setOpen] = useState(false);
+  const [modeMenuOpen, setModeMenuOpen] = useState(false);
+  const [mobileModeOpen, setMobileModeOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -70,6 +94,30 @@ export function SiteHeader() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    if (!modeMenuOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setModeMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setModeMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [modeMenuOpen]);
+
+  useEffect(() => {
+    setModeMenuOpen(false);
+    setMobileModeOpen(false);
+    setOpen(false);
+  }, [pathname]);
 
   const handleLogout = () => {
     logout.mutate();
@@ -81,11 +129,17 @@ export function SiteHeader() {
 
   const primaryLinks = b2bSignedIn
     ? B2B_WORKSPACE_NAV
-    : !user && pathname === "/b2b"
-      ? B2B_GUEST_NAV
-      : LANDING_NAV;
+    : b2cSignedIn
+      ? LANDING_AUTH_NAV
+      : pathname === "/b2b"
+        ? B2B_GUEST_NAV
+        : LANDING_PUBLIC_NAV;
 
   const showSecondaryTeamLinks = !b2cSignedIn && !b2bSignedIn && pathname !== "/b2c";
+
+  const activeMode =
+    HOME_MODE_SWITCHES.find((m) => m.href === pathname) ?? HOME_MODE_SWITCHES[0];
+  const ActiveModeIcon = activeMode.icon;
 
   return (
     <header
@@ -100,43 +154,87 @@ export function SiteHeader() {
         <div className="flex items-center gap-2.5 shrink-0">
           <BrandLogo href={homeHref} />
 
-          {/* Guest Home Switcher (All / B2C / B2B) */}
+          {/* Guest Home Switcher Dropdown (Overview / B2C / B2B) */}
           {!user ? (
-            <div
-              role="navigation"
-              aria-label="Home page audience switcher"
-              className="hidden sm:inline-flex items-center rounded-full border border-border/80 bg-muted/70 p-0.5 shadow-inner"
-            >
-              {HOME_MODE_SWITCHES.map((mode) => {
-                const Icon = mode.icon;
-                const active = pathname === mode.href;
-                return (
-                  <Link
-                    key={mode.href}
-                    href={mode.href}
-                    title={mode.title}
-                    className={cn(
-                      "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all",
-                      active
-                        ? "bg-primary-600 text-white shadow-sm"
-                        : "text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    <Icon className="size-3 shrink-0" />
-                    <span>{mode.label}</span>
-                  </Link>
-                );
-              })}
+            <div ref={dropdownRef} className="relative hidden sm:block">
+              <button
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={modeMenuOpen}
+                onClick={() => setModeMenuOpen((v) => !v)}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all",
+                  modeMenuOpen
+                    ? "border-primary-500/60 bg-primary-500/10 text-primary-700 dark:text-primary-300"
+                    : "border-border/80 bg-muted/60 text-foreground hover:border-primary-500/40 hover:bg-muted",
+                )}
+              >
+                <ActiveModeIcon className="size-3.5 text-primary-600 dark:text-primary-400" />
+                <span>{activeMode.shortLabel}</span>
+                <ChevronDown
+                  className={cn(
+                    "size-3.5 text-muted-foreground transition-transform duration-150",
+                    modeMenuOpen && "rotate-180",
+                  )}
+                />
+              </button>
+
+              {modeMenuOpen && (
+                <div
+                  role="menu"
+                  aria-label="Select home view"
+                  className="absolute left-0 mt-2 w-64 origin-top-left rounded-2xl border border-border bg-popover p-1.5 shadow-pop animate-scale-in"
+                >
+                  <p className="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                    Switch Home View
+                  </p>
+                  {HOME_MODE_SWITCHES.map((mode) => {
+                    const Icon = mode.icon;
+                    const selected = pathname === mode.href;
+                    return (
+                      <Link
+                        key={mode.href}
+                        href={mode.href}
+                        role="menuitem"
+                        onClick={() => setModeMenuOpen(false)}
+                        className={cn(
+                          "flex items-start gap-2.5 rounded-xl px-2.5 py-2 transition-colors",
+                          selected
+                            ? "bg-primary-500/10 text-primary-700 dark:text-primary-300"
+                            : "text-foreground hover:bg-muted",
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            "mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg",
+                            selected
+                              ? "bg-primary-600 text-white"
+                              : "bg-primary-500/10 text-primary-600 dark:text-primary-400",
+                          )}
+                        >
+                          <Icon className="size-3.5" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-xs font-semibold leading-tight">
+                            {mode.label}
+                          </span>
+                          <span className="mt-0.5 block text-[11px] text-muted-foreground">
+                            {mode.description}
+                          </span>
+                        </span>
+                        {selected && (
+                          <Check className="mt-1 size-3.5 shrink-0 text-primary-600 dark:text-primary-400" />
+                        )}
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           ) : (
             <Link
               href={homeHref}
-              className={cn(
-                "hidden sm:inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider transition-colors",
-                b2bSignedIn
-                  ? "border-indigo-500/30 bg-indigo-500/10 text-indigo-700 hover:bg-indigo-500/15 dark:text-indigo-300"
-                  : "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/15 dark:text-emerald-300",
-              )}
+              className="hidden sm:inline-flex items-center gap-1 rounded-full border border-primary-500/30 bg-primary-500/10 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-primary-700 transition-colors hover:bg-primary-500/15 dark:text-primary-300"
               title={b2bSignedIn ? "B2B Home" : "B2C Home"}
             >
               {b2bSignedIn ? <Building2 className="size-3" /> : <UserRound className="size-3" />}
@@ -145,14 +243,23 @@ export function SiteHeader() {
           )}
         </div>
 
-        <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Primary navigation">
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary navigation">
+          <Link
+            href={homeHref}
+            className={cn(
+              NAV_LINK_CLASS,
+              pathname === homeHref && "bg-primary-500/10 text-primary-700 dark:text-primary-300",
+            )}
+          >
+            Home
+          </Link>
           {primaryLinks.map((link) => (
             <Link
               key={link.href}
               href={resolveNavHref(link.href, pathname, homeHref)}
               className={cn(
                 NAV_LINK_CLASS,
-                pathname === link.href && "bg-muted text-foreground",
+                pathname === link.href && "bg-primary-500/10 text-primary-700 dark:text-primary-300",
                 link.badge && "inline-flex items-center gap-1.5",
               )}
             >
@@ -237,34 +344,52 @@ export function SiteHeader() {
       {open && (
         <div className="border-t border-border bg-card lg:hidden">
           <div className="container space-y-1 py-4">
-            {/* Mobile Home Switcher */}
+            {/* Mobile Home Switcher Dropdown */}
             {!user ? (
               <div className="mb-3 rounded-xl border border-border bg-muted/40 p-2">
-                <p className="px-1.5 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Switch Home View
-                </p>
-                <div className="grid grid-cols-3 gap-1.5">
-                  {HOME_MODE_SWITCHES.map((mode) => {
-                    const Icon = mode.icon;
-                    const active = pathname === mode.href;
-                    return (
-                      <Link
-                        key={mode.href}
-                        href={mode.href}
-                        onClick={() => setOpen(false)}
-                        className={cn(
-                          "flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition-all",
-                          active
-                            ? "bg-primary-600 text-white shadow-sm"
-                            : "bg-card text-muted-foreground hover:text-foreground",
-                        )}
-                      >
-                        <Icon className="size-3.5" />
-                        <span>{mode.label}</span>
-                      </Link>
-                    );
-                  })}
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setMobileModeOpen((v) => !v)}
+                  className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-xs font-semibold text-foreground"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <ActiveModeIcon className="size-3.5 text-primary-600 dark:text-primary-400" />
+                    <span>Home View: {activeMode.label}</span>
+                  </span>
+                  <ChevronDown
+                    className={cn(
+                      "size-4 text-muted-foreground transition-transform",
+                      mobileModeOpen && "rotate-180",
+                    )}
+                  />
+                </button>
+                {mobileModeOpen && (
+                  <div className="mt-1.5 space-y-1 border-t border-border/70 pt-1.5">
+                    {HOME_MODE_SWITCHES.map((mode) => {
+                      const Icon = mode.icon;
+                      const active = pathname === mode.href;
+                      return (
+                        <Link
+                          key={mode.href}
+                          href={mode.href}
+                          onClick={() => setOpen(false)}
+                          className={cn(
+                            "flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-semibold transition-all",
+                            active
+                              ? "bg-primary-600 text-white shadow-sm"
+                              : "bg-card text-muted-foreground hover:text-foreground",
+                          )}
+                        >
+                          <span className="inline-flex items-center gap-2">
+                            <Icon className="size-3.5" />
+                            <span>{mode.label}</span>
+                          </span>
+                          {active && <Check className="size-3.5" />}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             ) : (
               <Link
@@ -276,12 +401,22 @@ export function SiteHeader() {
                 )}
               >
                 <span>{b2bSignedIn ? "B2B Home" : "B2C Home"}</span>
-                <Badge tone={b2bSignedIn ? "indigo" : "green"} size="sm">
+                <Badge tone="indigo" size="sm">
                   {b2bSignedIn ? "B2B" : "B2C"}
                 </Badge>
               </Link>
             )}
 
+            <Link
+              href={homeHref}
+              onClick={() => setOpen(false)}
+              className={cn(
+                MOBILE_LINK_CLASS,
+                pathname === homeHref && "bg-primary-500/10 text-primary-700 dark:text-primary-300",
+              )}
+            >
+              Home
+            </Link>
             {primaryLinks.map((link) => (
               <Link
                 key={link.href}
