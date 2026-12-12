@@ -609,6 +609,26 @@ export function isRecruiterLikeRole(role: Role | null | undefined): boolean {
   return role === "RECRUITER" || role === "COMPANY" || role === "ADMIN";
 }
 
+export function isB2CUser(role: Role | null | undefined): boolean {
+  return role === "CANDIDATE";
+}
+
+export function isB2BUser(role: Role | null | undefined): boolean {
+  return isRecruiterLikeRole(role);
+}
+
+/**
+ * Returns the canonical home page route for a signed-in user:
+ * - B2C (`CANDIDATE`) -> `/b2c`
+ * - B2B (`RECRUITER` / `COMPANY` / `ADMIN`) -> `/b2b`
+ * - Guest -> `/`
+ */
+export function homePathForRole(role?: Role | null): "/" | "/b2c" | "/b2b" {
+  if (isB2CUser(role)) return "/b2c";
+  if (isB2BUser(role)) return "/b2b";
+  return "/";
+}
+
 /** True when `href` is the active section for the current pathname. */
 export function isNavActive(pathname: string, href: string): boolean {
   if (pathname === href) return true;

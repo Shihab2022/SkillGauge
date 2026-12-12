@@ -159,10 +159,11 @@ const COMPANY_STEPS: WorkflowStep[] = [
   },
 ];
 
-export function PlatformWorkflow() {
-  const [role, setRole] = useState<WorkflowRole>("developer");
+export function PlatformWorkflow({ lockedRole }: { lockedRole?: WorkflowRole } = {}) {
+  const [selectedRole, setSelectedRole] = useState<WorkflowRole>(lockedRole ?? "developer");
   const [activeStep, setActiveStep] = useState(0);
 
+  const role = lockedRole ?? selectedRole;
   const steps = role === "developer" ? DEVELOPER_STEPS : COMPANY_STEPS;
   const current = steps[activeStep] ?? steps[0]!;
 
@@ -176,52 +177,72 @@ export function PlatformWorkflow() {
             End-to-End Execution Pipeline
           </span>
           <h3 className="mt-2 text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-            How SkillGauge Works
+            {lockedRole === "developer"
+              ? "Developer Workflow: Practice to Hired"
+              : lockedRole === "company"
+                ? "Hiring Workflow: Author to Shortlist"
+                : "How SkillGauge Works"}
           </h3>
         </div>
 
-        {/* Pill Toggle for Developer vs Company */}
-        <div className="grid grid-cols-1 sm:inline-flex items-center rounded-2xl border border-border bg-muted/60 p-1.5 shadow-inner gap-1 sm:gap-0 w-full sm:w-auto">
-          <button
-            type="button"
-            onClick={() => {
-              setRole("developer");
-              setActiveStep(0);
-            }}
-            className={cn(
-              "inline-flex items-center justify-center sm:justify-start gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold transition-all",
-              role === "developer"
-                ? "bg-card text-foreground shadow-sm border border-border/80"
-                : "text-muted-foreground hover:text-foreground",
+        {/* Pill Toggle for Developer vs Company (hidden when locked to a single audience) */}
+        {lockedRole ? (
+          <div className="inline-flex items-center gap-2 self-start sm:self-center rounded-full border border-border bg-muted/60 px-3.5 py-1.5 text-xs font-semibold text-foreground">
+            {lockedRole === "developer" ? (
+              <>
+                <UserRound className="size-4 text-emerald-500" />
+                <span>B2C · Developer Path</span>
+              </>
+            ) : (
+              <>
+                <Building2 className="size-4 text-indigo-500" />
+                <span>B2B · Enterprise &amp; Campus</span>
+              </>
             )}
-          >
-            <UserRound className="size-4 text-primary-500 shrink-0" />
-            <span>For Developers</span>
-            <span className="rounded-full bg-emerald-500/15 px-1.5 py-0.2 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
-              Free
-            </span>
-          </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:inline-flex items-center rounded-2xl border border-border bg-muted/60 p-1.5 shadow-inner gap-1 sm:gap-0 w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedRole("developer");
+                setActiveStep(0);
+              }}
+              className={cn(
+                "inline-flex items-center justify-center sm:justify-start gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold transition-all",
+                role === "developer"
+                  ? "bg-card text-foreground shadow-sm border border-border/80"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <UserRound className="size-4 text-primary-500 shrink-0" />
+              <span>For Developers</span>
+              <span className="rounded-full bg-emerald-500/15 px-1.5 py-0.2 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                Free
+              </span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              setRole("company");
-              setActiveStep(0);
-            }}
-            className={cn(
-              "inline-flex items-center justify-center sm:justify-start gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold transition-all",
-              role === "company"
-                ? "bg-card text-foreground shadow-sm border border-border/80"
-                : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            <Building2 className="size-4 text-primary-500 shrink-0" />
-            <span>For Teams &amp; Recruiters</span>
-            <span className="rounded-full bg-indigo-500/15 px-1.5 py-0.2 text-[10px] font-bold text-indigo-600 dark:text-indigo-400">
-              B2B
-            </span>
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedRole("company");
+                setActiveStep(0);
+              }}
+              className={cn(
+                "inline-flex items-center justify-center sm:justify-start gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold transition-all",
+                role === "company"
+                  ? "bg-card text-foreground shadow-sm border border-border/80"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <Building2 className="size-4 text-primary-500 shrink-0" />
+              <span>For Teams &amp; Recruiters</span>
+              <span className="rounded-full bg-indigo-500/15 px-1.5 py-0.2 text-[10px] font-bold text-indigo-600 dark:text-indigo-400">
+                B2B
+              </span>
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Main Grid: Steps List on Left, Interactive Live Preview on Right */}

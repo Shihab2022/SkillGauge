@@ -18,6 +18,7 @@ import { AudienceTabs } from "@/components/marketing/AudienceTabs";
 import { BentoFeatureShowcase } from "@/components/marketing/BentoFeatureShowcase";
 import { FaqSection } from "@/components/marketing/FaqSection";
 import { HeroShowcase } from "@/components/marketing/HeroShowcase";
+import { HomeRouteGuard } from "@/components/marketing/HomeRouteGuard";
 import { PlatformWorkflow } from "@/components/marketing/PlatformWorkflow";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
@@ -46,7 +47,8 @@ const TRACK_ICONS: Record<string, React.ElementType> = {
 
 export default function HomePage() {
   return (
-    <div className="flex min-h-screen flex-col bg-background selection:bg-primary-500/20">
+    <HomeRouteGuard mode="overview">
+      <div className="flex min-h-screen flex-col bg-background selection:bg-primary-500/20">
       <SiteHeader />
 
       <main id="top" className="flex-1">
@@ -333,5 +335,6 @@ export default function HomePage() {
 
       <SiteFooter />
     </div>
+    </HomeRouteGuard>
   );
 }

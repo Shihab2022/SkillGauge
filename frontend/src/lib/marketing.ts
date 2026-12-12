@@ -38,11 +38,43 @@ export const HEADER_ROUTE_LINKS: LandingNavLink[] = [
 ];
 
 /**
+ * Navigation links shown to signed-in B2B users (Recruiter / Company / Admin)
+ * or in the B2B navbar mode.
+ */
+export const B2B_WORKSPACE_NAV: LandingNavLink[] = [
+  { href: "/recruiter/assessments", label: "Assessments" },
+  { href: "/recruiter/interviews", label: "AI Interviews" },
+  { href: "/recruiter/jobs", label: "Job Openings" },
+  { href: "/recruiter/competitions", label: "Competitions" },
+  { href: "/recruiter/candidates", label: "Candidates" },
+  { href: "/recruiter/reports", label: "Reports" },
+];
+
+/**
+ * Section links shown to guests exploring the `/b2b` home page.
+ */
+export const B2B_GUEST_NAV: LandingNavLink[] = [
+  { href: "#features", label: "Capabilities" },
+  { href: "#modules", label: "Modules" },
+  { href: "#workflow", label: "Hiring Flow" },
+  { href: "#proctoring", label: "Proctoring" },
+  { href: "#faq", label: "FAQ" },
+  { href: "/jobs", label: "Job Board" },
+];
+
+const HOME_PATHS = new Set(["/", "/b2c", "/b2b"]);
+
+/**
  * Resolves a navigation href for the current route.
  */
-export function resolveNavHref(href: string, pathname: string | null): string {
+export function resolveNavHref(
+  href: string,
+  pathname: string | null,
+  fallbackHomePath: string = "/",
+): string {
   if (!href.startsWith("#")) return href;
-  return pathname === "/" ? href : `/${href}`;
+  if (pathname && HOME_PATHS.has(pathname)) return href;
+  return `${fallbackHomePath}${href}`;
 }
 
 /* ------------------------------------------------------------------ stats */
@@ -74,6 +106,54 @@ export const LANDING_STATS: LandingStat[] = [
     value: "20+",
     label: "ATS Resume Templates",
     hint: "Free builder & 0–100 score check",
+  },
+];
+
+/** B2C-focused stats for the developer & candidate home page. */
+export const B2C_STATS: LandingStat[] = [
+  {
+    value: "1,146+",
+    label: "Practice Problems",
+    hint: "Easy, Medium & Hard with hidden tests",
+  },
+  {
+    value: "10",
+    label: "Browser Runtimes",
+    hint: "Pyodide Python, SQLite, JS/TS, Go & React",
+  },
+  {
+    value: "1,195",
+    label: "Certification MCQs",
+    hint: "9 timed tech exam banks & scorecards",
+  },
+  {
+    value: "20+",
+    label: "ATS Resume Templates",
+    hint: "Guest Mode builder & 0–100 JD scorer",
+  },
+];
+
+/** B2B-focused stats for the companies, recruiters & institutes home page. */
+export const B2B_STATS: LandingStat[] = [
+  {
+    value: "3",
+    label: "Assessment Formats",
+    hint: "Coding, randomized MCQ & written grading",
+  },
+  {
+    value: "12+",
+    label: "Proctoring Signals",
+    hint: "Webcam vision, tab, blur & multi-IP locks",
+  },
+  {
+    value: "0ms",
+    label: "Timer Drift",
+    hint: "Server-authoritative database clocks",
+  },
+  {
+    value: "100%",
+    label: "Pay Per Candidate",
+    hint: "Prepaid credits with zero per-seat lock-in",
   },
 ];
 
@@ -650,6 +730,62 @@ export const LANDING_FAQ: LandingFaq[] = [
   },
 ];
 
+export const B2C_FAQ: LandingFaq[] = [
+  {
+    question: "Is SkillGauge completely free for developers and job seekers?",
+    answer:
+      "Yes. Solving 1,146+ coding challenges, running code in the 10-language browser compiler, building and scoring ATS resumes, taking tech certification exams, and applying to jobs are free for individual developers.",
+  },
+  {
+    question: "Can I use the ATS Resume Builder and Online Compiler without signing up?",
+    answer:
+      "Yes. Both the 20+ template ATS Resume Builder & 0–100 Scorer and the 10-language Browser Compiler work immediately in Guest Mode with zero login required.",
+  },
+  {
+    question: "How does the 0–100 ATS Resume Analyzer score my CV?",
+    answer:
+      "It runs a deterministic 6-pillar check across ATS parseability, quantified work impact, job-description keyword match, skills alignment, summary clarity, and formatting—showing exact missing keywords before you apply.",
+  },
+  {
+    question: "Which runtimes are available in the Practice Arena and Compiler?",
+    answer:
+      "You can write and execute JavaScript, TypeScript, Python (Pyodide WASM), SQL (SQLite WASM with live tables), Go, Java, HTML, CSS, Tailwind CSS, and React + MUI right in your browser.",
+  },
+  {
+    question: "What do I get after passing a Technology Certification Exam?",
+    answer:
+      "Every completed exam generates a verifiable digital scorecard with your percentage score, points, topic-level breakdown, and pass/fail status that you can review anytime in your candidate dashboard.",
+  },
+];
+
+export const B2B_FAQ: LandingFaq[] = [
+  {
+    question: "How does pricing work for companies, recruiters, and universities?",
+    answer:
+      "SkillGauge uses a prepaid credit wallet with transparent pay-per-candidate evaluation. There are no expensive per-seat licenses—invite your whole recruiting team using your company join code.",
+  },
+  {
+    question: "How do proctored asynchronous AI video interviews work?",
+    answer:
+      "Candidates receive a single-use browser link (/interview/[token]) with no app downloads. The room records webcam and audio answers per question while computer vision monitors multiple faces, mobile devices, extra voices, and tab switches, then produces an AI rubric verdict (STRONG_HIRE to NO_HIRE).",
+  },
+  {
+    question: "Can we combine custom coding, MCQ, and written questions in one assessment?",
+    answer:
+      "Yes. Authors can mix custom coding problems (with visible and hidden test cases), randomized MCQs, and subjective written prompts, then grade written answers in the hybrid evaluation queue.",
+  },
+  {
+    question: "How do you prevent cheating and clock tampering during exams?",
+    answer:
+      "All attempt timers are server-authoritative (0ms drift) and auto-submit on expiry. We also track tab switches, window blurs, fullscreen exits, copy/paste events, concurrent IP/session locks, and optional live webcam/audio proctoring.",
+  },
+  {
+    question: "Does SkillGauge include an ATS job board and team collaboration?",
+    answer:
+      "Yes. Publish jobs with custom screening fields on the public job board and your branded /careers/[slug] portal, invite applicants to assessments in one click, collaborate with shared or private notes, and export CSV reports.",
+  },
+];
+
 /* ---------------------------------------------------------------- footer */
 
 export interface LandingFooterGroup {
@@ -659,8 +795,9 @@ export interface LandingFooterGroup {
 
 export const LANDING_FOOTER_GROUPS: LandingFooterGroup[] = [
   {
-    title: "For Developers",
+    title: "For Developers (B2C)",
     links: [
+      { label: "B2C Home", href: "/b2c" },
       { label: "Practice Arena", href: "/practice" },
       { label: "Online Compiler", href: "/playground" },
       { label: "Resume Builder", href: "/resume-builder" },
@@ -671,8 +808,9 @@ export const LANDING_FOOTER_GROUPS: LandingFooterGroup[] = [
     ],
   },
   {
-    title: "For Hiring Teams",
+    title: "For Hiring Teams (B2B)",
     links: [
+      { label: "B2B Home", href: "/b2b" },
       { label: "Create Company Workspace", href: "/register/company" },
       { label: "Post a Job", href: "/recruiter/jobs/new" },
       { label: "AI Video Interviews", href: "/recruiter/interviews" },
@@ -684,9 +822,73 @@ export const LANDING_FOOTER_GROUPS: LandingFooterGroup[] = [
     links: [
       { label: "Sign In", href: "/login" },
       { label: "Developer Sign Up", href: "/register/candidate" },
-      { label: "Features", href: "/#features" },
-      { label: "How It Works", href: "/#how-it-works" },
-      { label: "FAQ", href: "/#faq" },
+      { label: "Features", href: "#features" },
+      { label: "How It Works", href: "#workflow" },
+      { label: "FAQ", href: "#faq" },
+    ],
+  },
+];
+
+export const B2C_FOOTER_GROUPS: LandingFooterGroup[] = [
+  {
+    title: "Practice & Tools",
+    links: [
+      { label: "B2C Home", href: "/b2c" },
+      { label: "Practice Arena", href: "/practice" },
+      { label: "Online Compiler", href: "/playground" },
+      { label: "Certification Exams", href: "/exams" },
+      { label: "Competitions", href: "/competitions" },
+    ],
+  },
+  {
+    title: "Career & Jobs",
+    links: [
+      { label: "ATS Resume Builder", href: "/resume-builder" },
+      { label: "ATS Resume Scorer", href: "/resume-analyzer" },
+      { label: "Job Openings", href: "/jobs" },
+      { label: "My Dashboard", href: "/candidate/dashboard" },
+    ],
+  },
+  {
+    title: "Account & Guide",
+    links: [
+      { label: "Developer Sign Up", href: "/register/candidate" },
+      { label: "Sign In", href: "/login" },
+      { label: "B2C Features", href: "#features" },
+      { label: "Workflow", href: "#workflow" },
+      { label: "FAQ", href: "#faq" },
+    ],
+  },
+];
+
+export const B2B_FOOTER_GROUPS: LandingFooterGroup[] = [
+  {
+    title: "Hiring Suite",
+    links: [
+      { label: "B2B Home", href: "/b2b" },
+      { label: "Assessments", href: "/recruiter/assessments" },
+      { label: "AI Video Interviews", href: "/recruiter/interviews" },
+      { label: "Candidate Pipeline", href: "/recruiter/candidates" },
+      { label: "Reports & Analytics", href: "/recruiter/reports" },
+    ],
+  },
+  {
+    title: "Jobs & Contests",
+    links: [
+      { label: "Job Openings", href: "/recruiter/jobs" },
+      { label: "Post a Job", href: "/recruiter/jobs/new" },
+      { label: "Competitions", href: "/recruiter/competitions" },
+      { label: "Credits & Billing", href: "/recruiter/credits" },
+    ],
+  },
+  {
+    title: "Workspace & Guide",
+    links: [
+      { label: "Create Company Workspace", href: "/register/company" },
+      { label: "Recruiter Join with Code", href: "/register/recruiter" },
+      { label: "Capabilities", href: "#features" },
+      { label: "Proctoring", href: "#proctoring" },
+      { label: "FAQ", href: "#faq" },
     ],
   },
 ];

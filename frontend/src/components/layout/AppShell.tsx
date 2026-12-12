@@ -23,6 +23,7 @@ import {
   navForRole,
   isNavActive,
   dashboardPathForRole,
+  homePathForRole,
   ROLE_LABELS,
   ROLE_TONES,
   type NavItem,
@@ -50,6 +51,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (!user) return null;
 
   const nav = navForRole(user.role);
+  const homeHref = homePathForRole(user.role);
   const primaryNav = nav.filter((n) => !n.secondary);
   const secondaryNav = nav.filter((n) => n.secondary);
 
@@ -110,7 +112,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
         <div className="space-y-1 border-t border-border p-2">
           <Link
-            href="/"
+            href={homeHref}
             onClick={() => setSidebarOpen(false)}
             className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
           >
@@ -148,7 +150,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => router.push("/")}
+              onClick={() => router.push(homeHref)}
               className="h-9 px-2 sm:px-3"
               aria-label="Go to home page"
               title="Home"

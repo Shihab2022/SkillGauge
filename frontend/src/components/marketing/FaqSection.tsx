@@ -2,19 +2,19 @@
 
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { LANDING_FAQ } from "@/lib/marketing";
+import { LANDING_FAQ, type LandingFaq } from "@/lib/marketing";
 import { cn } from "@/lib/utils";
 
 /**
  * Accordion for the landing FAQ. Built with plain buttons so the answers stay
  * in the server-rendered HTML for crawlers even before hydration.
  */
-export function FaqSection() {
+export function FaqSection({ items = LANDING_FAQ }: { items?: LandingFaq[] }) {
   const [open, setOpen] = useState<number | null>(0);
 
   return (
     <div className="mx-auto max-w-3xl divide-y divide-border overflow-hidden rounded-xl border border-border bg-card shadow-card">
-      {LANDING_FAQ.map((item, index) => {
+      {items.map((item, index) => {
         const expanded = open === index;
         return (
           <div key={item.question}>
