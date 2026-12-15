@@ -128,7 +128,7 @@ export default function AnalysisReportPage() {
             <span className="mt-1 text-sm font-medium text-muted-foreground">/ 100 overall ATS score</span>
             <span className="mt-3 flex gap-2">
               <Badge tone={tone.chip} size="sm">{overall >= 80 ? "Strong" : overall >= 60 ? "Needs work" : "At risk"}</Badge>
-              <Badge tone="gray" size="sm">{report.provider === "openai" ? "AI" : "Deterministic"}</Badge>
+              <Badge tone="gray" size="sm">{report.provider === "openai" || report.provider === "gemini" ? "AI" : "Deterministic"}</Badge>
             </span>
             {analysis.resumeId ? (
               <Link className="mt-4 text-sm text-primary-600 hover:underline" href={`/resume-builder/${analysis.resumeId}/edit`}>

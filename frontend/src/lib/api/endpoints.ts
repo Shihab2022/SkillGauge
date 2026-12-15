@@ -218,6 +218,10 @@ export const endpoints = {
     recruiterInviteAssessment: (applicationId: string) => `/jobs/manage/applications/${applicationId}/invite-assessment`,
     recruiterInviteInterview: (applicationId: string) => `/jobs/manage/applications/${applicationId}/invite-interview`,
   },
+
+  codeCoach: {
+    analyze: "/code-coach/analyze",
+  },
 } as const;
 
 export default endpoints;

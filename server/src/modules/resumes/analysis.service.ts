@@ -1,7 +1,7 @@
 import httpStatus from "http-status";
 import axios from "axios";
 import { prisma } from "../../lib/prisma";
-import config from "../../config";
+import { callLlmText } from "../../lib/llm";
 import ApiError from "../../helpers/ApiError";
 import { IAuthUser } from "../../types";
 import { analyzeResume } from "./ai.service";
@@ -132,37 +132,17 @@ export async function extractUploadedFileText(payload: {
   }
 
   if (isImage) {
-    if (config.ai.enabled && config.ai.api_key) {
-      try {
-        const dataUrl = `data:${payload.fileMime || "image/jpeg"};base64,${payload.fileBase64}`;
-        const res = await axios.post(
-          `${config.ai.base_url}/chat/completions`,
-          {
-            model: config.ai.model || "gpt-4o-mini",
-            messages: [
-              {
-                role: "system",
-                content: "You are an expert OCR resume reader. Extract all text content from the resume image accurately. Preserve headings, bullets, dates, contact information, skills, and work history verbatim. Return only the extracted plain text.",
-              },
-              {
-                role: "user",
-                content: [
-                  { type: "text", text: "Transcribe all text from this resume image accurately:" },
-                  { type: "image_url", image_url: { url: dataUrl } },
-                ],
-              },
-            ],
-            max_tokens: 3000,
-          },
-          { timeout: 35000, headers: { Authorization: `Bearer ${config.ai.api_key}` } }
-        );
-        const text = String(res.data?.choices?.[0]?.message?.content ?? "").trim();
-        if (text.length >= 40) {
-          return { text: text.slice(0, 30000), fileName: payload.fileName, fileMime: payload.fileMime };
-        }
-      } catch {
-        // continue to error
-      }
+    const llmRes = await callLlmText({
+      systemPrompt:
+        "You are an expert OCR resume reader. Extract all text content from the resume image accurately. Preserve headings, bullets, dates, contact information, skills, and work history verbatim. Return only the extracted plain text.",
+      userPrompt: "Transcribe all text from this resume image accurately:",
+      imageBase64: payload.fileBase64,
+      imageMime: payload.fileMime || "image/jpeg",
+      maxTokens: 3000,
+      timeoutMs: 35000,
+    });
+    if (llmRes && llmRes.text.length >= 40) {
+      return { text: llmRes.text.slice(0, 30000), fileName: payload.fileName, fileMime: payload.fileMime };
     }
     throw new ApiError(
       httpStatus.BAD_REQUEST,

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Code2, Library, Play, Terminal } from "lucide-react";
+import { Code2, Library, Play, Sparkles, Terminal } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
@@ -13,7 +13,7 @@ import { formatNumber } from "@/lib/utils";
 export const metadata: Metadata = {
   title: "Practice arena",
   description:
-    "Solve coding problems in your browser: JavaScript, TypeScript and Python solutions run against real test cases with instant feedback.",
+    "Solve coding problems in your browser: JavaScript, TypeScript and Python solutions run against real test cases with instant feedback and AI Code Coach Big-O analysis.",
 };
 
 export default function PracticeIndexPage() {
@@ -31,10 +31,10 @@ export default function PracticeIndexPage() {
         <SectionHeading
           eyebrow="Practice arena"
           title="Solve real problems in your browser"
-          description={`${index.length} problems with ${formatNumber(TOTAL_TEST_CASES)} test cases. Write a solution, run the visible tests, then submit against the hidden suite.`}
+          description={`${index.length} problems with ${formatNumber(TOTAL_TEST_CASES)} test cases. Write a solution, run tests, and profile Big-O complexity with AI Code Coach.`}
         />
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-3">
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-xl border border-border bg-card p-5 shadow-card">
             <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
               <Library className="size-4 text-primary-600" />
@@ -70,6 +70,17 @@ export default function PracticeIndexPage() {
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               Solutions run in a sandboxed worker with a 5-second limit per run; Python runs on
               CPython compiled to WebAssembly. Console output is captured for debugging.
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-border bg-card p-5 shadow-card">
+            <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+              <Sparkles className="size-4 text-primary-600" />
+              AI Code Coach &amp; Big-O
+            </div>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              Profile time &amp; space complexity, spot code smells and missing edge cases, and
+              apply clean AI-refactored code with one click inside any problem.
             </p>
           </div>
         </div>

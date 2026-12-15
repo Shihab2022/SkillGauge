@@ -300,7 +300,7 @@ export function BentoFeatureShowcase() {
             Developer Practice Arena
           </h3>
           <p className="mt-1.5 text-xs text-muted-foreground leading-relaxed">
-            Solve challenges judged by automated test runners with visible debug cases and strict hidden test suites.
+            Solve challenges judged by automated test runners with hidden suites and instant AI Code Coach Big-O profiling.
           </p>
 
           {/* Micro-UI: Problem List Snippet */}
@@ -328,7 +328,7 @@ export function BentoFeatureShowcase() {
             <div className="pt-1.5 flex items-center justify-between text-[10px] text-muted-foreground px-1 font-mono">
               <span className="flex items-center gap-1">
                 <CheckCircle2 className="size-3 text-emerald-500" />
-                12/12 Hidden Tests Passed
+                12/12 Passed · AI Coach O(n)
               </span>
               <span className="text-emerald-600 dark:text-emerald-400 font-bold">18ms · 100%</span>
             </div>

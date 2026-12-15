@@ -94,6 +94,19 @@ export const interviewSessionRateLimiter = rateLimit({
   },
 });
 
+export const aiCoachRateLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 40,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  skip: skipInTest,
+  message: {
+    success: false,
+    message: "AI Code Coach request limit reached. Please try again later.",
+    errors: [],
+  },
+});
+
 export const generalRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 300,

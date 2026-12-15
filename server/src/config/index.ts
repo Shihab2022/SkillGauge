@@ -34,14 +34,23 @@ const envSchema = z.object({
   SSLCOMMERZ_CANCEL_URL: z.string().optional(),
   ADMIN_EMAIL: z.string().optional(),
   ADMIN_PASSWORD: z.string().optional(),
-  CODE_RUNNER_URL: z.string().url().optional(),
+  CODE_RUNNER_URL: z.preprocess(
+    (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+    z.string().url().optional(),
+  ),
   ALLOW_LOCAL_SANDBOX: z
     .string()
     .optional()
     .transform((v) => v === "true"),
-  // ---- AI interview review (optional: falls back to the built-in rubric engine) ----
+  // ---- AI provider config (Gemini or OpenAI-compatible; falls back to built-in engines) ----
+  AI_PROVIDER: z.enum(["auto", "gemini", "openai"]).default("auto"),
+  GEMINI_API_KEY: z.string().optional(),
+  GEMINI_MODEL: z.string().default("gemini-2.5-flash"),
   AI_API_KEY: z.string().optional(),
-  AI_BASE_URL: z.string().url().default("https://api.openai.com/v1"),
+  AI_BASE_URL: z.preprocess(
+    (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+    z.string().url().default("https://api.openai.com/v1"),
+  ),
   AI_MODEL: z.string().default("gpt-4o-mini"),
   AI_TIMEOUT_MS: z.coerce.number().default(45000),
   AI_ENABLED: z
@@ -119,14 +128,32 @@ export default {
   code_runner_url: env.CODE_RUNNER_URL || process.env.CODE_RUNNER_URL || null,
   allow_local_sandbox:
     env.ALLOW_LOCAL_SANDBOX || process.env.ALLOW_LOCAL_SANDBOX === "true",
-  ai: {
-    /** The LLM provider is used only when a key is present and AI_ENABLED !== "false". */
-    enabled: Boolean(env.AI_API_KEY) && env.AI_ENABLED,
-    api_key: env.AI_API_KEY ?? null,
-    base_url: env.AI_BASE_URL.replace(/\/+$/, ""),
-    model: env.AI_MODEL,
-    timeout_ms: env.AI_TIMEOUT_MS,
-  },
+  ai: (() => {
+    const rawKey = env.GEMINI_API_KEY || env.AI_API_KEY || null;
+    const looksLikeGeminiKey = Boolean(rawKey && rawKey.startsWith("AIza"));
+    const provider: "gemini" | "openai" =
+      env.AI_PROVIDER === "gemini" ||
+      (env.AI_PROVIDER === "auto" && (Boolean(env.GEMINI_API_KEY) || looksLikeGeminiKey))
+        ? "gemini"
+        : "openai";
+    const apiKey =
+      provider === "gemini"
+        ? (env.GEMINI_API_KEY || env.AI_API_KEY || null)
+        : (env.AI_API_KEY || null);
+    const model =
+      provider === "gemini"
+        ? (process.env.GEMINI_MODEL || (process.env.AI_MODEL && !process.env.AI_MODEL.startsWith("gpt-") ? process.env.AI_MODEL : env.GEMINI_MODEL))
+        : env.AI_MODEL;
+    return {
+      /** The LLM provider is used only when a key is present and AI_ENABLED !== "false". */
+      enabled: Boolean(apiKey) && env.AI_ENABLED,
+      provider,
+      api_key: apiKey,
+      base_url: env.AI_BASE_URL.replace(/\/+$/, ""),
+      model,
+      timeout_ms: env.AI_TIMEOUT_MS,
+    };
+  })(),
   interview: {
     default_question_time_seconds: env.INTERVIEW_QUESTION_TIME_SECONDS,
     max_upload_mb: env.INTERVIEW_MAX_UPLOAD_MB,

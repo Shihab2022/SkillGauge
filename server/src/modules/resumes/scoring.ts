@@ -126,7 +126,7 @@ export interface AnalysisReport {
   keywords: { present: string[]; notes: string[] };
   actionPlan: { critical: string[]; highImpact: string[]; optional: string[] };
   jobMatch: JobMatch | null;
-  provider: "openai" | "deterministic";
+  provider: "openai" | "gemini" | "deterministic";
 }
 
 const TECHNICAL_SKILLS_DICTIONARY: { name: string; pattern: RegExp }[] = [

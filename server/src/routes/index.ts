@@ -41,6 +41,7 @@ import { DashboardRouter } from "../modules/dashboard/dashboard.routes";
 import { InterviewRouter, InterviewSessionRouter } from "../modules/interviews/interviews.routes";
 import { ResumeRouter } from "../modules/resumes/resume.routes";
 import { JobRouter } from "../modules/jobs/jobs.routes";
+import { CoachRouter } from "../modules/coach/coach.routes";
 import swaggerUi from "swagger-ui-express";
 import { swaggerDocument } from "../docs/swagger";
 
@@ -122,6 +123,9 @@ router.use("/resumes", ResumeRouter);
 
 // Jobs & Applications (Ashby style): /api/v1/jobs
 router.use("/jobs", JobRouter);
+
+// AI Code Coach & Big-O Profiler: /api/v1/code-coach
+router.use("/code-coach", CoachRouter);
 
 // Swagger docs: /api/docs
 router.use("/docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));

@@ -46,7 +46,7 @@ export function B2CFeatureDetails() {
                 1,146+ Practice Challenges
               </span>
               <span className="font-mono text-xs font-bold text-foreground">
-                Monaco + Hidden Suites
+                Monaco + AI Code Coach
               </span>
             </div>
 
@@ -55,8 +55,8 @@ export function B2CFeatureDetails() {
             </h3>
             <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground max-w-xl">
               Master Easy, Medium, and Hard problems across algorithms, data structures, SQL, and
-              full-stack engineering. Debug against visible examples and pass strict hidden test
-              suites directly in your browser.
+              full-stack engineering. Pass hidden test suites in your browser, then profile Big-O
+              complexity and refactoring with AI Code Coach.
             </p>
 
             {/* Micro-UI */}
@@ -86,7 +86,7 @@ export function B2CFeatureDetails() {
               <div className="pt-1.5 flex items-center justify-between text-[11px] text-muted-foreground px-1 font-mono">
                 <span className="flex items-center gap-1.5">
                   <CheckCircle2 className="size-3.5 text-primary-500" />
-                  12/12 Hidden Tests Passed · Progressive Hints Available
+                  12/12 Hidden Tests · AI Coach: O(n) Time / O(n) Space
                 </span>
                 <span className="text-primary-600 dark:text-primary-400 font-bold">18ms</span>
               </div>

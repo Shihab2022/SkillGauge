@@ -1,5 +1,5 @@
-import axios from "axios";
 import config from "../config";
+import { callLlmJson, type LlmProviderName } from "./llm";
 
 /**
  * AI review engine for video interviews.
@@ -9,7 +9,7 @@ import config from "../config";
  * that evidence into marks and written feedback for the hiring team.
  *
  * Two interchangeable engines:
- *   1. `openai` — any OpenAI-compatible chat-completions endpoint (set AI_API_KEY).
+ *   1. LLM (`gemini` or `openai` — set GEMINI_API_KEY or AI_API_KEY).
  *   2. `rubric` — a deterministic, dependency-free rubric that runs offline, so the
  *      feature works out of the box and stays deterministic in tests.
  */
@@ -53,7 +53,7 @@ export interface AnswerReview {
   missingKeywords: string[];
   /** 0..1 — how much the reviewer trusts this mark. */
   confidence: number;
-  provider: "openai" | "rubric";
+  provider: LlmProviderName | "rubric";
 }
 
 export interface SessionReviewAnswer {
@@ -90,7 +90,7 @@ export interface SessionReview {
   summary: string;
   strengths: string[];
   improvements: string[];
-  provider: "openai" | "rubric";
+  provider: LlmProviderName | "rubric";
 }
 
 /* ------------------------------------------------------------------ helpers */
@@ -294,39 +294,16 @@ function asStringArray(value: unknown): string[] | null {
   return items.length ? items : null;
 }
 
-/** Calls any OpenAI-compatible chat-completions endpoint and parses JSON output. */
+/** Calls the configured LLM (Gemini or OpenAI-compatible) and parses JSON output. */
 async function askLlm(
   systemPrompt: string,
   userPrompt: string,
-): Promise<Record<string, unknown> | null> {
-  if (!config.ai.enabled || !config.ai.api_key) return null;
-  try {
-    const response = await axios.post(
-      `${config.ai.base_url}/chat/completions`,
-      {
-        model: config.ai.model,
-        temperature: 0.2,
-        response_format: { type: "json_object" },
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: userPrompt },
-        ],
-      },
-      {
-        timeout: config.ai.timeout_ms,
-        headers: {
-          Authorization: `Bearer ${config.ai.api_key}`,
-          "Content-Type": "application/json",
-        },
-      },
-    );
-    const content = response.data?.choices?.[0]?.message?.content;
-    if (typeof content !== "string") return null;
-    return JSON.parse(content) as Record<string, unknown>;
-  } catch {
-    // Network, quota or parse problems must never lose an interview — fall back.
-    return null;
-  }
+): Promise<{ data: Record<string, unknown>; provider: LlmProviderName } | null> {
+  return callLlmJson<Record<string, unknown>>({
+    systemPrompt,
+    userPrompt,
+    temperature: 0.2,
+  });
 }
 
 const ANSWER_SYSTEM_PROMPT = [
@@ -357,7 +334,8 @@ async function gradeAnswerWithLlm(input: AnswerReviewInput): Promise<AnswerRevie
     timeLimitSeconds: input.timeLimitSeconds,
     maxScore: input.maxScore,
   });
-  const json = (await askLlm(ANSWER_SYSTEM_PROMPT, userPrompt)) as LlmAnswerJson | null;
+  const llmRes = await askLlm(ANSWER_SYSTEM_PROMPT, userPrompt);
+  const json = llmRes?.data as LlmAnswerJson | undefined;
   if (!json || typeof json.score !== "number" || Number.isNaN(json.score)) return null;
 
   const rubric = gradeAnswerWithRubric(input);
@@ -394,7 +372,7 @@ async function gradeAnswerWithLlm(input: AnswerReviewInput): Promise<AnswerRevie
     missingKeywords,
     confidence:
       typeof json.confidence === "number" ? round2(json.confidence) : rubric.confidence,
-    provider: "openai",
+    provider: llmRes!.provider,
   };
 }
 
@@ -532,7 +510,8 @@ export async function reviewSession(input: SessionReviewInput): Promise<SessionR
     proctoringViolations: input.violations,
   });
 
-  const json = (await askLlm(SESSION_SYSTEM_PROMPT, userPrompt)) as LlmSessionJson | null;
+  const llmRes = await askLlm(SESSION_SYSTEM_PROMPT, userPrompt);
+  const json = llmRes?.data as LlmSessionJson | undefined;
   if (!json) return base;
 
   const allowed: InterviewDecision[] = ["STRONG_HIRE", "HIRE", "MAYBE", "NO_HIRE"];
@@ -553,7 +532,7 @@ export async function reviewSession(input: SessionReviewInput): Promise<SessionR
     summary: typeof json.summary === "string" && json.summary.trim() ? json.summary.trim() : base.summary,
     strengths: asStringArray(json.strengths) ?? base.strengths,
     improvements: asStringArray(json.improvements) ?? base.improvements,
-    provider: "openai",
+    provider: llmRes!.provider,
   };
 }
 

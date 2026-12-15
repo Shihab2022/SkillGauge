@@ -166,7 +166,7 @@ export default function InterviewSessionReportPage() {
             )}
             <Badge tone="slate">
               <Sparkles className="size-3" />
-              {session.reviewProvider === "openai" ? "LLM Review" : "Rubric Engine"}
+              {session.reviewProvider === "openai" || session.reviewProvider === "gemini" ? "LLM Review" : "Rubric Engine"}
             </Badge>
 
             <Button

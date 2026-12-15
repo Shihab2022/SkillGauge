@@ -14,6 +14,7 @@ import {
   Loader2,
   Play,
   Send,
+  Sparkles,
 } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -22,8 +23,10 @@ import { RichText } from "@/components/practice/RichText";
 import { CodeBlock } from "@/components/practice/CodeBlock";
 import { ExampleCard } from "@/components/practice/ExampleCard";
 import { HintsPanel } from "@/components/practice/HintsPanel";
+import { AiCodeCoachPanel } from "@/components/practice/AiCodeCoachPanel";
 import { ProblemPager, type ProblemLink } from "@/components/practice/ProblemPager";
 import { TestResults } from "@/components/practice/TestResults";
+import { codeCoachApi, type CodeCoachReport } from "@/lib/api/codeCoach";
 import { runTests, type RunSummary } from "@/lib/practice/runner";
 import { usePracticeHydrated, usePracticeStore, type PracticeLanguage } from "@/store/practice";
 import type { PracticeProblem } from "@/lib/practice/types";
@@ -94,8 +97,11 @@ export function ProblemSolver({
   const [summary, setSummary] = useState<RunSummary | null>(null);
   const [busy, setBusy] = useState<"run" | "submit" | null>(null);
   const [status, setStatus] = useState<string | null>(null);
-  const [tab, setTab] = useState<"description" | "hints">("description");
+  const [tab, setTab] = useState<"description" | "hints" | "coach">("description");
   const [mobilePane, setMobilePane] = useState<"problem" | "code">("problem");
+  const [coachReport, setCoachReport] = useState<CodeCoachReport | null>(null);
+  const [coachLoading, setCoachLoading] = useState(false);
+  const [coachError, setCoachError] = useState<string | null>(null);
 
   const solved = Boolean(solvedMap[problem.id]?.solvedAt);
   const attempts = solvedMap[problem.id]?.attempts ?? 0;
@@ -108,6 +114,8 @@ export function ProblemSolver({
     setLanguage(savedLanguage);
     setCode(savedDraft ?? starterFor(problem, savedLanguage));
     setSummary(null);
+    setCoachReport(null);
+    setCoachError(null);
     // Intentionally keyed on the problem so switching problems resets the view.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated, problem.id]);
@@ -128,6 +136,8 @@ export function ProblemSolver({
       setLanguage(target);
       setCode(drafts[problem.id]?.[target] ?? starterFor(problem, target));
       setSummary(null);
+      setCoachReport(null);
+      setCoachError(null);
     },
     [code, drafts, language, problem, setDraft, setStoredLanguage],
   );
@@ -185,6 +195,50 @@ export function ProblemSolver({
       toast.error(`${result.passed} of ${result.total} tests passed`);
     }
   }, [code, language, problem, recordAttempt]);
+
+  const handleAnalyzeCoach = useCallback(async () => {
+    if (!code.trim()) {
+      toast.error("Write some code first before running AI Code Coach");
+      return;
+    }
+    setTab("coach");
+    setMobilePane("problem");
+    setCoachLoading(true);
+    setCoachError(null);
+    try {
+      const report = await codeCoachApi.analyze({
+        problemTitle: problem.title,
+        problemDescription: problem.description,
+        language,
+        code,
+        constraints: problem.constraints,
+        testSummary: summary
+          ? {
+              passed: summary.passed,
+              total: summary.total,
+              timedOut: summary.timedOut,
+              error: summary.error ?? null,
+            }
+          : undefined,
+      });
+      setCoachReport(report);
+    } catch {
+      const message = "Could not reach AI Code Coach right now. Please try again.";
+      setCoachError(message);
+      toast.error(message);
+    } finally {
+      setCoachLoading(false);
+    }
+  }, [code, language, problem.constraints, problem.description, problem.title, summary]);
+
+  const handleApplyRefactor = useCallback(
+    (refactoredCode: string) => {
+      handleCodeChange(refactoredCode);
+      setMobilePane("code");
+      toast.success("Refactored code applied to editor");
+    },
+    [handleCodeChange],
+  );
 
   return (
     <div className="flex h-[calc(100vh-4rem)] flex-col bg-background">
@@ -299,6 +353,7 @@ export function ProblemSolver({
               [
                 { id: "description", label: "Description", icon: BookOpen },
                 { id: "hints", label: "Hints", icon: Lightbulb },
+                { id: "coach", label: "AI Coach", icon: Sparkles },
               ] as const
             ).map((item) => {
               const Icon = item.icon;
@@ -375,8 +430,16 @@ export function ProblemSolver({
                   </div>
                 </div>
               </div>
-            ) : (
+            ) : tab === "hints" ? (
               <HintsPanel key={problem.id} problem={problem} />
+            ) : (
+              <AiCodeCoachPanel
+                report={coachReport}
+                loading={coachLoading}
+                error={coachError}
+                onAnalyze={handleAnalyzeCoach}
+                onApplyRefactor={handleApplyRefactor}
+              />
             )}
           </div>
 
@@ -406,6 +469,17 @@ export function ProblemSolver({
               id="practice-language"
             />
             <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleAnalyzeCoach}
+                loading={coachLoading}
+                disabled={busy !== null}
+                title="Analyze Big-O complexity, edge cases & refactoring"
+              >
+                <Sparkles />
+                <span className="hidden sm:inline">AI Coach</span>
+              </Button>
               <Button
                 variant="outline"
                 size="sm"

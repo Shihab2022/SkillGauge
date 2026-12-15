@@ -159,7 +159,7 @@ export interface AnalysisReport {
     emphasis: string[];
     checklist: string[];
   } | null;
-  provider: "openai" | "deterministic";
+  provider: "openai" | "gemini" | "deterministic";
 }
 
 export interface ResumeAnalysis {
