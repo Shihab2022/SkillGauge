@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Award, Timer } from "lucide-react";
+import { Award, Sparkles, Timer } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, CardBody } from "@/components/ui/Card";
@@ -35,9 +35,17 @@ export default function ExamsIndexPage() {
           <span>
             {TECHNOLOGIES.length} technologies · {formatNumber(TOTAL_QUESTIONS)} questions
           </span>
-          <Button asChild size="sm" variant="outline">
-            <Link href="/login">Sign in to take an exam</Link>
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button asChild size="sm" variant="primary">
+              <Link href="/study-roadmap">
+                <Sparkles className="size-4" />
+                AI Study Roadmap
+              </Link>
+            </Button>
+            <Button asChild size="sm" variant="outline">
+              <Link href="/login">Sign in to take an exam</Link>
+            </Button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">

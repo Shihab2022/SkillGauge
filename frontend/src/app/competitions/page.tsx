@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Users } from "lucide-react";
+import { Sparkles, Users } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { ExamShell } from "@/components/exams/ExamShell";
@@ -19,9 +19,17 @@ export default function CompetitionsPage() {
           className="mb-12"
         />
 
-        <div className="flex items-center gap-2 text-sm text-muted-foreground mb-8">
-          <Users className="size-4" />
-          <span>Open competitions are coming soon.</span>
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
+          <div className="flex items-center gap-2">
+            <Users className="size-4" />
+            <span>Open competitions are coming soon.</span>
+          </div>
+          <Button asChild size="sm" variant="outline">
+            <Link href="/study-roadmap">
+              <Sparkles className="size-4" />
+              AI Study Roadmap
+            </Link>
+          </Button>
         </div>
 
         {COMPETITION_HERO_CARDS.length > 0 ? (

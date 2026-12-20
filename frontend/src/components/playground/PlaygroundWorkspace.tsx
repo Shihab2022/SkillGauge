@@ -3,15 +3,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { toast } from "sonner";
-import { Copy, Loader2, Play, RotateCcw, Terminal, TerminalSquare } from "lucide-react";
+import { Copy, Loader2, Play, RotateCcw, Sparkles, Terminal, TerminalSquare } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Switch } from "@/components/ui/Checkbox";
+import {
+  PlaygroundAiPanel,
+  type PlaygroundAiTool,
+} from "@/components/playground/PlaygroundAiPanel";
 import {
   PlaygroundConsole,
   PlaygroundRunStatus,
 } from "@/components/playground/PlaygroundConsole";
 import { PreviewPane } from "@/components/playground/PreviewPane";
+import { learningAiApi, type DebugErrorResponse } from "@/lib/api/learningAi";
 import { LANGUAGE_ICON_PATHS } from "@/lib/playground/language-icons";
 import {
   DEFAULT_PLAYGROUND_LANGUAGE,
@@ -63,7 +68,7 @@ const PREVIEW_DEBOUNCE_MS = 450;
 const MAX_PREVIEW_LOGS = 200;
 
 /** Which panel is open on the right. */
-type WorkspacePane = "output" | "preview" | "input";
+type WorkspacePane = "output" | "preview" | "input" | "ai";
 
 /** Runtime badge copy, keyed by how a language produces output. */
 const RUNTIME_LABELS: Record<
@@ -115,6 +120,10 @@ export function PlaygroundWorkspace() {
   const [previewLogs, setPreviewLogs] = useState<ConsoleLine[]>([]);
   const [previewDoc, setPreviewDoc] = useState("");
   const [frameKey, setFrameKey] = useState(0);
+  const [aiTool, setAiTool] = useState<PlaygroundAiTool>("translate");
+  const [debugReport, setDebugReport] = useState<DebugErrorResponse | null>(null);
+  const [debugLoading, setDebugLoading] = useState(false);
+  const [debugError, setDebugError] = useState<string | null>(null);
   /** Editor pane width as a percentage of the split row (desktop only). */
   const [split, setSplit] = useState(50);
   /** True while the divider is being dragged. */
@@ -209,6 +218,9 @@ export function PlaygroundWorkspace() {
       setStdinValue(storedStdin?.[next] ?? "");
       setResult(null);
       setProgress(null);
+      setDebugReport(null);
+      setDebugError(null);
+      if (next === "sql") setAiTool("sql");
       setPane(isPreviewLanguage(next) ? "preview" : "output");
       if (isPreviewLanguage(next)) renderPreview(next, nextCode);
     },
@@ -291,11 +303,74 @@ export function PlaygroundWorkspace() {
 
   const consoleResult = preview ? previewResult : result;
 
+  const hasConsoleError = Boolean(
+    consoleResult &&
+      (consoleResult.status !== "success" ||
+        consoleResult.error ||
+        consoleResult.logs.some((l) => l.level === "error")),
+  );
+
+  const handleDebugLatestError = useCallback(async () => {
+    const activeResult = preview ? previewResult : result;
+    const stderr = activeResult?.logs
+      .filter((l) => l.level === "error")
+      .map((l) => l.text)
+      .join("\n");
+    const errorMessage = activeResult?.error || stderr;
+    if (!errorMessage) {
+      toast.info("Run your code first — no error was reported yet.");
+      return;
+    }
+
+    setAiTool("debug");
+    setPane("ai");
+    setDebugLoading(true);
+    setDebugError(null);
+    try {
+      const report = await learningAiApi.debug({
+        language,
+        code,
+        errorMessage,
+        stderr: stderr || undefined,
+        location: activeResult?.location,
+      });
+      setDebugReport(report);
+    } catch {
+      const msg = "Could not reach AI Error Debugger right now.";
+      setDebugError(msg);
+      toast.error(msg);
+    } finally {
+      setDebugLoading(false);
+    }
+  }, [code, language, preview, previewResult, result]);
+
+  const handleOpenTranslated = useCallback(
+    (targetLanguage: PlaygroundLanguage, translatedCode: string) => {
+      setLanguage(targetLanguage);
+      storeLanguage(targetLanguage);
+      setCode(translatedCode);
+      setDraft(targetLanguage, translatedCode);
+      setResult(null);
+      setProgress(null);
+      setDebugReport(null);
+      setDebugError(null);
+      if (isPreviewLanguage(targetLanguage)) {
+        renderPreview(targetLanguage, translatedCode);
+        setPane("preview");
+      } else {
+        setPane("output");
+      }
+      toast.success(`Loaded code in ${playgroundLanguage(targetLanguage).label} tab`);
+    },
+    [renderPreview, setDraft, storeLanguage],
+  );
+
   const panes = useMemo(() => {
     const entries: { id: WorkspacePane; label: string }[] = [];
     if (preview) entries.push({ id: "preview", label: "Preview" });
     entries.push({ id: "output", label: "Output" });
     if (stdinAvailable) entries.push({ id: "input", label: "Input (stdin)" });
+    entries.push({ id: "ai", label: "AI Tools" });
     return entries;
   }, [preview, stdinAvailable]);
 
@@ -377,6 +452,22 @@ export function PlaygroundWorkspace() {
             </div>
 
             <div className="flex items-center gap-1.5">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  if (hasConsoleError) {
+                    void handleDebugLatestError();
+                  } else {
+                    setAiTool(language === "sql" ? "sql" : "translate");
+                    setPane("ai");
+                  }
+                }}
+                title={hasConsoleError ? "Explain error with AI Debugger" : "Open AI Tools (Debugger, Translator, SQL AI)"}
+              >
+                <Sparkles className="size-3.5 text-primary-600" />
+                <span className="hidden sm:inline">{hasConsoleError ? "AI Debug" : "AI Tools"}</span>
+              </Button>
               <Button
                 variant="ghost"
                 size="iconSm"
@@ -505,6 +596,25 @@ export function PlaygroundWorkspace() {
                 status={progress}
                 emptyHint={meta.emptyHint}
                 className="h-full"
+              />
+            )}
+
+            {pane === "ai" && (
+              <PlaygroundAiPanel
+                activeTool={aiTool}
+                onToolChange={setAiTool}
+                language={language}
+                code={code}
+                result={consoleResult}
+                debugReport={debugReport}
+                debugLoading={debugLoading}
+                debugError={debugError}
+                onDebug={() => void handleDebugLatestError()}
+                onApplyCode={(fixedCode) => {
+                  handleCodeChange(fixedCode);
+                  toast.success("Fixed code applied to editor");
+                }}
+                onOpenTranslated={handleOpenTranslated}
               />
             )}
 

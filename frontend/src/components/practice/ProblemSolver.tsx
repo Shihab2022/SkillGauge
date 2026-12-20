@@ -7,11 +7,13 @@ import { toast } from "sonner";
 import {
   ArrowLeft,
   BookOpen,
+  Bug,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Lightbulb,
   Loader2,
+  MessageSquareText,
   Play,
   Send,
   Sparkles,
@@ -23,10 +25,13 @@ import { RichText } from "@/components/practice/RichText";
 import { CodeBlock } from "@/components/practice/CodeBlock";
 import { ExampleCard } from "@/components/practice/ExampleCard";
 import { HintsPanel } from "@/components/practice/HintsPanel";
+import { SocraticTutorPanel } from "@/components/practice/SocraticTutorPanel";
 import { AiCodeCoachPanel } from "@/components/practice/AiCodeCoachPanel";
+import { AiErrorDebuggerPanel } from "@/components/ai/AiErrorDebuggerPanel";
 import { ProblemPager, type ProblemLink } from "@/components/practice/ProblemPager";
 import { TestResults } from "@/components/practice/TestResults";
 import { codeCoachApi, type CodeCoachReport } from "@/lib/api/codeCoach";
+import { learningAiApi, type DebugErrorResponse } from "@/lib/api/learningAi";
 import { runTests, type RunSummary } from "@/lib/practice/runner";
 import { usePracticeHydrated, usePracticeStore, type PracticeLanguage } from "@/store/practice";
 import type { PracticeProblem } from "@/lib/practice/types";
@@ -97,11 +102,14 @@ export function ProblemSolver({
   const [summary, setSummary] = useState<RunSummary | null>(null);
   const [busy, setBusy] = useState<"run" | "submit" | null>(null);
   const [status, setStatus] = useState<string | null>(null);
-  const [tab, setTab] = useState<"description" | "hints" | "coach">("description");
+  const [tab, setTab] = useState<"description" | "hints" | "tutor" | "coach" | "debug">("description");
   const [mobilePane, setMobilePane] = useState<"problem" | "code">("problem");
   const [coachReport, setCoachReport] = useState<CodeCoachReport | null>(null);
   const [coachLoading, setCoachLoading] = useState(false);
   const [coachError, setCoachError] = useState<string | null>(null);
+  const [debugReport, setDebugReport] = useState<DebugErrorResponse | null>(null);
+  const [debugLoading, setDebugLoading] = useState(false);
+  const [debugError, setDebugError] = useState<string | null>(null);
 
   const solved = Boolean(solvedMap[problem.id]?.solvedAt);
   const attempts = solvedMap[problem.id]?.attempts ?? 0;
@@ -116,6 +124,8 @@ export function ProblemSolver({
     setSummary(null);
     setCoachReport(null);
     setCoachError(null);
+    setDebugReport(null);
+    setDebugError(null);
     // Intentionally keyed on the problem so switching problems resets the view.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated, problem.id]);
@@ -240,6 +250,40 @@ export function ProblemSolver({
     [handleCodeChange],
   );
 
+  const latestErrorMessage =
+    summary?.error ?? summary?.results.find((r) => r.error)?.error ?? null;
+
+  const handleDebugError = useCallback(
+    async (explicitError?: string, explicitLocation?: string) => {
+      const errorMessage = explicitError ?? latestErrorMessage;
+      if (!errorMessage) {
+        toast.info("Run your code first — no error was reported yet.");
+        return;
+      }
+      setTab("debug");
+      setMobilePane("problem");
+      setDebugLoading(true);
+      setDebugError(null);
+      try {
+        const report = await learningAiApi.debug({
+          language,
+          code,
+          errorMessage,
+          location: explicitLocation ?? summary?.location,
+          problemTitle: problem.title,
+        });
+        setDebugReport(report);
+      } catch {
+        const message = "Could not reach AI Error Debugger right now.";
+        setDebugError(message);
+        toast.error(message);
+      } finally {
+        setDebugLoading(false);
+      }
+    },
+    [code, language, latestErrorMessage, problem.title, summary?.location],
+  );
+
   return (
     <div className="flex h-[calc(100vh-4rem)] flex-col bg-background">
       {/* Header */}
@@ -353,7 +397,9 @@ export function ProblemSolver({
               [
                 { id: "description", label: "Description", icon: BookOpen },
                 { id: "hints", label: "Hints", icon: Lightbulb },
+                { id: "tutor", label: "AI Tutor", icon: MessageSquareText },
                 { id: "coach", label: "AI Coach", icon: Sparkles },
+                { id: "debug", label: "Debug", icon: Bug },
               ] as const
             ).map((item) => {
               const Icon = item.icon;
@@ -432,6 +478,22 @@ export function ProblemSolver({
               </div>
             ) : tab === "hints" ? (
               <HintsPanel key={problem.id} problem={problem} />
+            ) : tab === "tutor" ? (
+              <SocraticTutorPanel
+                key={problem.id}
+                problem={problem}
+                language={language}
+                code={code}
+              />
+            ) : tab === "debug" ? (
+              <AiErrorDebuggerPanel
+                report={debugReport}
+                loading={debugLoading}
+                error={debugError}
+                hasSourceError={Boolean(latestErrorMessage)}
+                onDebug={() => void handleDebugError()}
+                onApplyFix={handleApplyRefactor}
+              />
             ) : (
               <AiCodeCoachPanel
                 report={coachReport}
@@ -527,7 +589,13 @@ export function ProblemSolver({
           {/* Results */}
           {summary && (
             <div className="flex max-h-[45%] min-h-0 shrink-0 flex-col border-t border-border">
-              <TestResults summary={summary} problem={problem} />
+              <TestResults
+                summary={summary}
+                problem={problem}
+                code={code}
+                language={language}
+                onDebugError={(err, loc) => void handleDebugError(err, loc)}
+              />
             </div>
           )}
         </section>

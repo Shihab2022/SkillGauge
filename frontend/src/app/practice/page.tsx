@@ -90,9 +90,17 @@ export default function PracticeIndexPage() {
             <Code2 className="size-5 text-primary-600" />
             All problems
           </h2>
-          <Button asChild size="sm" variant="outline">
-            <Link href="/exams">Prefer timed exams? Try MCQ rounds</Link>
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button asChild size="sm" variant="primary">
+              <Link href="/study-roadmap">
+                <Sparkles className="size-4" />
+                AI Study Roadmap
+              </Link>
+            </Button>
+            <Button asChild size="sm" variant="outline">
+              <Link href="/exams">Prefer timed exams? Try MCQ rounds</Link>
+            </Button>
+          </div>
         </div>
 
         <div className="mt-4">

@@ -1,7 +1,27 @@
 "use client";
 
-import { CheckCircle2, XCircle, Clock, Terminal, AlertTriangle, Info } from "lucide-react";
+import { useState } from "react";
+import {
+  CheckCircle2,
+  XCircle,
+  Clock,
+  Terminal,
+  AlertTriangle,
+  Info,
+  Bug,
+  Loader2,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
+import { toast } from "sonner";
 import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import {
+  AI_PROVIDER_LABELS,
+  learningAiApi,
+  type DiagnoseFailureResponse,
+  type PracticeAiLanguage,
+} from "@/lib/api/learningAi";
 import { formatValue } from "@/lib/practice/compare";
 import type { PracticeProblem } from "@/lib/practice/types";
 import type { RunSummary } from "@/lib/practice/runner";
@@ -35,15 +55,56 @@ function renderArgs(args: unknown[]): string {
 export function TestResults({
   summary,
   problem,
+  code,
+  language,
+  onDebugError,
   className,
 }: {
   summary: RunSummary;
   problem: PracticeProblem;
+  code?: string;
+  language?: PracticeAiLanguage;
+  onDebugError?: (errorMessage: string, location?: string) => void;
   className?: string;
 }) {
   const verdict = verdictFrom(summary);
   const style = VERDICT_STYLES[verdict];
   const VerdictIcon = style.icon;
+  const [diagnosingIndex, setDiagnosingIndex] = useState<number | null>(null);
+  const [diagnoses, setDiagnoses] = useState<Record<number, DiagnoseFailureResponse>>({});
+
+  const handleDiagnoseCase = async (resultIndex: number) => {
+    if (!code || !language) return;
+    const testCase = problem.testCases[resultIndex];
+    const result = summary.results.find((r) => r.index === resultIndex);
+    if (!testCase || !result) return;
+
+    setDiagnosingIndex(resultIndex);
+    try {
+      const report = await learningAiApi.diagnoseFailure({
+        problemTitle: problem.title,
+        problemDescription: problem.description,
+        functionName: problem.functionName,
+        language,
+        code,
+        constraints: problem.constraints,
+        logs: summary.logs.slice(0, 20),
+        testCase: {
+          index: result.index,
+          isHidden: Boolean(testCase.isHidden),
+          input: renderArgs(testCase.args),
+          expected: testCase.isHidden ? undefined : formatValue(testCase.expected, 200),
+          actual: result.actualText,
+          error: result.error,
+        },
+      });
+      setDiagnoses((prev) => ({ ...prev, [resultIndex]: report }));
+    } catch {
+      toast.error("Could not diagnose this failed test case right now.");
+    } finally {
+      setDiagnosingIndex(null);
+    }
+  };
 
   return (
     <div className={cn("flex min-h-0 flex-col", className)}>
@@ -73,10 +134,22 @@ export function TestResults({
       <div className="thin-scrollbar min-h-0 flex-1 overflow-y-auto">
         {/* Whole-submission failure (syntax error, missing function, timeout) */}
         {summary.error && (
-          <div className="border-b border-border bg-destructive/5 px-4 py-3">
-            <p className="font-mono text-xs leading-relaxed text-destructive">{summary.error}</p>
-            {summary.location && (
-              <p className="mt-1 text-[11px] text-muted-foreground">Reported at {summary.location}</p>
+          <div className="flex flex-wrap items-start justify-between gap-2 border-b border-border bg-destructive/5 px-4 py-3">
+            <div className="min-w-0 flex-1">
+              <p className="font-mono text-xs leading-relaxed text-destructive">{summary.error}</p>
+              {summary.location && (
+                <p className="mt-1 text-[11px] text-muted-foreground">Reported at {summary.location}</p>
+              )}
+            </div>
+            {onDebugError && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => onDebugError(summary.error!, summary.location)}
+              >
+                <Bug className="size-3.5" />
+                Debug with AI
+              </Button>
             )}
           </div>
         )}
@@ -138,7 +211,41 @@ export function TestResults({
                           </span>
                         </div>
                       )}
-                      {result.error && <div className="text-destructive">{result.error}</div>}
+                      {result.error && (
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-destructive">
+                          <span>{result.error}</span>
+                          {onDebugError && (
+                            <button
+                              type="button"
+                              onClick={() => onDebugError(result.error!, undefined)}
+                              className="inline-flex items-center gap-1 rounded-md border border-destructive/30 bg-destructive/5 px-2 py-0.5 text-[10.5px] font-medium text-destructive transition-colors hover:bg-destructive/10"
+                            >
+                              <Bug className="size-3" />
+                              Debug error
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {!result.passed && code && language && (
+                    <div className="mt-2.5">
+                      {!diagnoses[result.index] ? (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-7 px-2.5 text-[11px]"
+                          loading={diagnosingIndex === result.index}
+                          disabled={diagnosingIndex !== null}
+                          onClick={() => void handleDiagnoseCase(result.index)}
+                        >
+                          {diagnosingIndex !== result.index && <Sparkles className="size-3" />}
+                          Diagnose failure (dry-run trace)
+                        </Button>
+                      ) : (
+                        <FailureDiagnosisCard report={diagnoses[result.index]!} />
+                      )}
                     </div>
                   )}
                 </li>
@@ -172,3 +279,68 @@ export function TestResults({
 }
 
 export default TestResults;
+
+function FailureDiagnosisCard({ report }: { report: DiagnoseFailureResponse }) {
+  return (
+    <div className="space-y-2.5 rounded-xl border border-primary-200/70 bg-primary-50/35 p-3 text-xs dark:border-primary-900/50 dark:bg-primary-950/20">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <Badge tone={report.provider === "heuristic" ? "gray" : "indigo"} size="sm">
+          <Sparkles className="size-3" />
+          {AI_PROVIDER_LABELS[report.provider]}
+        </Badge>
+        <Badge tone="amber" size="sm">
+          {report.failureCategory}
+        </Badge>
+        {report.spoilerSafe && (
+          <Badge tone="green" size="sm">
+            <ShieldCheck className="size-3" />
+            Hidden-safe
+          </Badge>
+        )}
+      </div>
+
+      <p className="leading-relaxed text-foreground">{report.summary}</p>
+      <p className="text-[11px] leading-relaxed text-muted-foreground">
+        <span className="font-semibold text-foreground">Root cause: </span>
+        {report.rootCause}
+      </p>
+
+      <div className="space-y-1.5 rounded-lg border border-border bg-card p-2.5">
+        <p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted-foreground">
+          Dry-run trace
+        </p>
+        <ol className="space-y-1.5">
+          {report.dryRunSteps.map((step) => (
+            <li key={step.step} className="flex gap-2 text-[11px] leading-relaxed">
+              <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-muted font-mono text-[10px] font-semibold text-foreground">
+                {step.step}
+              </span>
+              <div className="min-w-0">
+                <code className="rounded bg-muted px-1 py-0.5 font-mono text-[10.5px] text-foreground">
+                  {step.state}
+                </code>
+                <span className="ml-1.5 text-muted-foreground">{step.note}</span>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <p className="text-[11px] text-muted-foreground">
+        <span className="font-semibold text-foreground">Comparison: </span>
+        {report.expectedVsActual}
+      </p>
+
+      {report.fixHints.length > 0 && (
+        <ul className="space-y-1 text-[11px] text-muted-foreground">
+          {report.fixHints.map((hint, idx) => (
+            <li key={idx} className="flex gap-1.5">
+              <span className="text-primary-600">•</span>
+              <span>{hint}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

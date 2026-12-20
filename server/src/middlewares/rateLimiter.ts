@@ -107,6 +107,19 @@ export const aiCoachRateLimiter = rateLimit({
   },
 });
 
+export const aiLearningRateLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 120,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  skip: skipInTest,
+  message: {
+    success: false,
+    message: "AI learning assistant request limit reached. Please try again later.",
+    errors: [],
+  },
+});
+
 export const generalRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 300,

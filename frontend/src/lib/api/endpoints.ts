@@ -222,6 +222,16 @@ export const endpoints = {
   codeCoach: {
     analyze: "/code-coach/analyze",
   },
+
+  learningAi: {
+    status: "/ai-learning/status",
+    tutor: "/ai-learning/tutor",
+    debug: "/ai-learning/debug",
+    translate: "/ai-learning/translate",
+    sql: "/ai-learning/sql",
+    diagnoseFailure: "/ai-learning/diagnose-failure",
+    roadmap: "/ai-learning/roadmap",
+  },
 } as const;
 
 export default endpoints;

@@ -3,9 +3,16 @@ import config from "../config";
 
 export type LlmProviderName = "gemini" | "openai";
 
+export interface LlmMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
 export interface LlmTextRequest {
   systemPrompt: string;
   userPrompt: string;
+  /** Optional prior conversation turns for multi-turn tutors/assistants. */
+  history?: LlmMessage[];
   temperature?: number;
   maxTokens?: number;
   timeoutMs?: number;
@@ -44,16 +51,50 @@ export function parseJsonFromModelText<T = Record<string, unknown>>(raw: string)
   }
 }
 
+function normalizeHistory(history?: LlmMessage[]): LlmMessage[] {
+  if (!Array.isArray(history) || history.length === 0) return [];
+  const cleaned = history
+    .filter((m) => (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content.trim().length > 0)
+    .map((m) => ({ role: m.role, content: m.content.trim() }));
+  // Gemini requires conversation contents to start with a user turn.
+  const firstUser = cleaned.findIndex((m) => m.role === "user");
+  if (firstUser < 0) return [];
+  const merged: LlmMessage[] = [];
+  for (const item of cleaned.slice(firstUser)) {
+    const prev = merged[merged.length - 1];
+    if (prev && prev.role === item.role) {
+      prev.content = `${prev.content}\n\n${item.content}`;
+    } else {
+      merged.push({ ...item });
+    }
+  }
+  return merged;
+}
+
 async function callGemini(req: LlmTextRequest): Promise<string | null> {
   if (!config.ai.api_key) return null;
-  const parts: Array<Record<string, unknown>> = [{ text: req.userPrompt }];
+  const userParts: Array<Record<string, unknown>> = [{ text: req.userPrompt }];
   if (req.imageBase64) {
-    parts.push({
+    userParts.push({
       inlineData: {
         mimeType: req.imageMime || "image/jpeg",
         data: req.imageBase64,
       },
     });
+  }
+
+  const contents: Array<{ role: "user" | "model"; parts: Array<Record<string, unknown>> }> = [];
+  for (const turn of normalizeHistory(req.history)) {
+    contents.push({
+      role: turn.role === "assistant" ? "model" : "user",
+      parts: [{ text: turn.content }],
+    });
+  }
+  const last = contents[contents.length - 1];
+  if (last && last.role === "user") {
+    last.parts.push(...userParts);
+  } else {
+    contents.push({ role: "user", parts: userParts });
   }
 
   const generationConfig: Record<string, unknown> = {
@@ -67,7 +108,7 @@ async function callGemini(req: LlmTextRequest): Promise<string | null> {
     url,
     {
       systemInstruction: { parts: [{ text: req.systemPrompt }] },
-      contents: [{ role: "user", parts }],
+      contents,
       generationConfig,
     },
     {
@@ -102,13 +143,19 @@ async function callOpenAiCompatible(req: LlmTextRequest): Promise<string | null>
       ]
     : req.userPrompt;
 
+  const messages: Array<{ role: "system" | "user" | "assistant"; content: unknown }> = [
+    { role: "system", content: req.systemPrompt },
+    ...normalizeHistory(req.history).map((turn) => ({
+      role: turn.role,
+      content: turn.content,
+    })),
+    { role: "user", content: userContent },
+  ];
+
   const body: Record<string, unknown> = {
     model: config.ai.model,
     temperature: req.temperature ?? 0.2,
-    messages: [
-      { role: "system", content: req.systemPrompt },
-      { role: "user", content: userContent },
-    ],
+    messages,
   };
   if (req.maxTokens) body.max_tokens = req.maxTokens;
   if (req.jsonMode) body.response_format = { type: "json_object" };
