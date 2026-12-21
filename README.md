@@ -1,4 +1,4 @@
-# SkillGauge — Developer Assessment & Coding Platform
+# SkillGauge — AI-Powered Developer Assessment, Learning & Hiring Platform
 
 [![Next.js](https://img.shields.io/badge/Frontend-Next.js%2014-black?logo=next.js)](https://nextjs.org)
 [![Express](https://img.shields.io/badge/Backend-Express%205-lightgrey?logo=express)](https://expressjs.com)
@@ -6,429 +6,538 @@
 [![Prisma](https://img.shields.io/badge/ORM-Prisma%207-darkblue?logo=prisma)](https://www.prisma.io)
 [![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-336791?logo=postgresql)](https://www.postgresql.org)
 [![Redis](https://img.shields.io/badge/Cache-Redis-DC382D?logo=redis)](https://redis.io)
+[![AI](https://img.shields.io/badge/AI-Gemini%20%7C%20OpenAI%20%2B%20Offline%20Fallback-8A2BE2)](AI_FEATURES.md)
 [![Tailwind CSS](https://img.shields.io/badge/Styling-Tailwind%20CSS-38B2AC?logo=tailwind-css)](https://tailwindcss.com)
 [![Monaco Editor](https://img.shields.io/badge/IDE-Monaco%20Editor-blue)](https://microsoft.github.io/monaco-editor/)
 
-**SkillGauge** is a high-performance, full-stack B2B **and** B2C developer technical assessment and career platform:
+**SkillGauge** is an AI-first, full-stack **B2B** and **B2C** developer assessment, coding practice, and hiring platform built around a unified multi-provider LLM gateway (**Google Gemini** & **OpenAI-compatible** models) with deterministic offline fallbacks:
 
-- **B2B (Enterprise & Recruiters):** Companies, institutions, and hiring managers create **coding, MCQ, and written** assessments, run **server-timed attempts** with anti-cheating telemetry, invite candidates to **proctored AI video interviews**, evaluate code in isolated sandboxes, and export deep candidate analytics and reports.
-- **B2C (Candidates & Developers):** Individual engineers register for free, practice on a curated **1,000+ problem question bank**, run snippets in an in-browser **10-language code playground**, sit for **standardized technology certification exams**, compete in **hackathons & contests**, and build ATS-optimized resumes with an **AI Resume Analyzer**.
+- **AI-First Across Every Workflow:** Ships **14 implemented AI systems** spanning a Socratic no-spoiler coding tutor, error & stack-trace debugger, 10-language code translator, SQLite WASM query assistant, dry-run test-failure diagnoser, personalized 7-day study roadmap generator, Big-O code coach, proctored AI video interview grading & hiring panel recommendations, real-time exam proctoring HUD, 6-pillar ATS resume analyzer, 16-action AI resume writing studio, multimodal vision OCR, and job-to-resume keyword tailoring.
+- **B2B (Enterprise, Teams & Recruiters):** Publish **Ashby-style job boards & company career pages**, run **coding, MCQ, and written** assessments with **server-authoritative timers** and **Exam Hall Guard** tab/fullscreen locking, conduct **proctored AI video interviews**, diagnose hidden submission failures, evaluate code in isolated sandboxes, and manage full applicant pipelines and analytics.
+- **B2C (Candidates & Developers):** Practice on a curated **1,000+ problem question bank**, run code in a **10-language in-browser playground** (Web Worker, Pyodide WASM, SQLite WASM, live iframe, remote Go/Java proxy), get coached by AI tutors and Big-O profilers, generate adaptive **7-day study roadmaps**, sit for **standardized technology MCQ exams**, compete in **coding contests**, and craft ATS-optimized resumes without even needing an account.
 
 ---
 
-## 📚 Documentation Directory
+## Documentation Directory
 
 | Resource | Description | Path / URL |
 | :--- | :--- | :--- |
+| **Complete AI Features Catalog** | Deep inventory of implemented AI systems + 40 planned AI expansions | [`AI_FEATURES.md`](AI_FEATURES.md) |
+| **Feature Expansion Roadmap** | 25+ planned platform features across 5 strategic tiers | [`ROADMAP.md`](ROADMAP.md) |
 | **Authentication & Email Flow** | Roles, join codes, verification tokens, and invitation lifecycles | [`docs/AUTH_AND_EMAIL.md`](docs/AUTH_AND_EMAIL.md) |
 | **Backend Technical Guide** | Architecture, environment configuration, database setup, and deployment | [`server/README.md`](server/README.md) |
 | **Complete REST API Reference** | Technical schema, database models, enums, error contracts | [`server/api.md`](server/api.md) |
 | **Interactive OpenAPI / Swagger** | Interactive browser API explorer | `http://localhost:5000/api/docs` |
 | **Postman Collection** | Pre-built API collection for manual testing | [`server/docs/postman-collection.json`](server/docs/postman-collection.json) |
-| **Feature Expansion Roadmap** | 25+ planned features with architecture & implementation guides | [`ROADMAP.md`](ROADMAP.md) |
 
 ---
 
-## 🏛️ System Architecture
+## AI Features & Architecture (Deep Dive)
+
+AI is not bolted onto SkillGauge as a single chatbot widget — it is integrated directly into **learning, debugging, code review, interviewing, proctoring, hiring evaluation, and career readiness** through a shared architectural foundation.
+
+### Core AI Design Philosophy: LLM-First with Deterministic Offline Fallback
+
+Every server-side AI feature flows through a unified gateway ([`server/src/lib/llm.ts`](server/src/lib/llm.ts)) built around four engineering principles:
+
+1. **Multi-Provider Flexibility (`auto` | `gemini` | `openai`):**
+   - Native **Google Gemini REST API** integration (default `gemini-2.5-flash`) with auto-detection when `GEMINI_API_KEY` or an `AIza...` key is configured.
+   - **OpenAI-compatible** `/chat/completions` support (default `gpt-4o-mini`, configurable `AI_BASE_URL` for Azure, Groq, OpenRouter, Ollama, vLLM, etc.).
+2. **Always-On Graceful Degradation:**
+   - If `AI_ENABLED="false"`, no API key is configured, a timeout occurs, or an upstream quota fails, `callLlmText` / `callLlmJson` returns `null` rather than crashing.
+   - Every AI module automatically falls back to a **purpose-built deterministic offline engine** (heuristic tutor, error classifier, static SQL analyzer, loop-depth Big-O profiler, interview rubric scorer, or 6-pillar ATS scorer) and tags every response with its active `provider` (`"gemini"`, `"openai"`, `"heuristic"`, `"rubric"`, or `"deterministic"`).
+3. **Structured Output & Prompt-Injection Hardening:**
+   - Strict JSON mode (`responseMimeType: "application/json"` on Gemini, `response_format: { type: "json_object" }` on OpenAI-compatible APIs) with markdown fence stripping and recovery parsing (`parseJsonFromModelText`).
+   - All user-supplied code, problem descriptions, transcripts, SQL schemas, and resume text are serialized and explicitly treated as **untrusted data**, reducing prompt-injection exposure.
+   - Multi-turn conversation history is normalized so Gemini receives valid alternating `user` / `model` turns starting with a user message.
+4. **Multimodal Vision & Dedicated Rate Limiting:**
+   - Built-in vision payload support (`imageBase64` + `imageMime`) powering image resume OCR today and future snapshot proctoring.
+   - Separate rate limiters (`aiCoachRateLimiter`, `aiLearningRateLimiter`, `aiLimiter`) protect inference endpoints while keeping Practice, Playground, and Resume guest experiences accessible via `optionalAuth` / guest identity.
+
+```mermaid
+flowchart TD
+    Config["AI Config (server/src/config/index.ts)<br/>AI_PROVIDER | GEMINI_API_KEY | AI_API_KEY"] --> Gateway["Unified LLM Gateway (server/src/lib/llm.ts)<br/>Text | Strict JSON Mode | Multi-Turn History | Vision"]
+    Gateway --> Gemini["Google Gemini API<br/>(default: gemini-2.5-flash)"]
+    Gateway --> OpenAI["OpenAI-Compatible API<br/>(default: gpt-4o-mini)"]
+    Gateway -.->|null on disabled / timeout / error| Fallback["Deterministic Offline Engines<br/>(Heuristics, Static Analysis, Rubrics)"]
+
+    Gateway --> Learning["AI Learning Suite (/api/v1/ai-learning)<br/>Tutor | Debugger | Translator | SQL | Diagnoser | Roadmap"]
+    Gateway --> Coach["AI Code Coach (/api/v1/code-coach)<br/>Big-O Complexity & Refactoring"]
+    Gateway --> Interview["AI Video Interviews (aiInterview.ts)<br/>Transcript Grading & Hiring Panel"]
+    Gateway --> Resume["AI Resume Suite (/api/v1/resumes)<br/>ATS Scorer | 16 Writing Actions | Vision OCR"]
+
+    BrowserAI["Browser-Side AI & Telemetry<br/>FaceDetector | Web Audio RMS | SpeechRecognition | TTS"] --> Proctor["Proctoring & Interview Engines<br/>(Interviews + AttemptProctorHud)"]
+```
+
+### At-a-Glance Summary of Implemented AI Systems (14 Capabilities)
+
+| # | AI System | Primary Audience | API Endpoint / Module | Offline Fallback |
+| :---: | :--- | :--- | :--- | :--- |
+| 1 | **Socratic AI Hint Tutor (No Spoilers)** | B2C Developers | `POST /api/v1/ai-learning/tutor` | Level-aware heuristic tutor |
+| 2 | **AI Error & Stack-Trace Debugger** | B2C Developers | `POST /api/v1/ai-learning/debug` | Regex error classifier & line extractor |
+| 3 | **AI Multi-Language Code Translator** | B2C Developers | `POST /api/v1/ai-learning/translate` | Preserves snippet + TS annotation strip |
+| 4 | **AI SQL Query Builder & Optimizer** | B2C Developers | `POST /api/v1/ai-learning/sql` | Schema-aware SQLite static analyzer |
+| 5 | **AI Test Failure Diagnoser** | B2C & Recruiters | `POST /api/v1/ai-learning/diagnose-failure` | Category & dry-run template diagnoser |
+| 6 | **Personalized AI Study Roadmap** | B2C Developers | `POST /api/v1/ai-learning/roadmap` | Deterministic weak-tag 7-day planner |
+| 7 | **AI Code Coach & Big-O Profiler** | B2C Developers | `POST /api/v1/code-coach/analyze` | Static loop-depth & code-smell scanner |
+| 8 | **AI Video Interview Grading Engine** | B2B Recruiters | `server/src/lib/aiInterview.ts` | Keyword-stemming & depth rubric |
+| 9 | **Hiring Panel Decision & Safety Guardrail** | B2B Recruiters | `POST /api/v1/interviews/:id/sessions/:sid/review` | Integrity-capped rule synthesis |
+| 10 | **Real-Time AI Proctoring (Interviews + Exams)** | B2B & Admins | `useInterviewProctor` & `AttemptProctorHud` | Motion/brightness fallback |
+| 11 | **AI Resume Analyzer (6-Pillar ATS Score)** | B2C Candidates | `POST /api/v1/resumes/analyses` | Deterministic 0–100 rubric scorer |
+| 12 | **AI Resume Writing Assistant (16 Actions)** | B2C Candidates | `POST /api/v1/resumes/ai/assist` | Templates for core rewrite/skill actions |
+| 13 | **AI Multimodal Vision OCR (Image Resumes)** | B2C Candidates | `POST /api/v1/resumes/extract-file` | PDF text & plain-text extraction |
+| 14 | **Job-to-Resume Tailoring & Skill Gap Match** | B2C Candidates | `POST /api/v1/resumes/fetch-url` + `JobTailorModal` | Client/server skill-matcher |
+
+> Status check endpoint: `GET /api/v1/ai-learning/status` reports whether AI is enabled, the active provider, and the configured model name.
+
+---
+
+### 1. AI Code Practice, Playground & Learning Suite (`/api/v1/ai-learning`)
+
+The newest major addition to SkillGauge ([`server/src/modules/learning-ai/`](server/src/modules/learning-ai/)) brings **six cohesive AI learning tools** directly into the Practice Arena, the 10-language Playground, the dedicated Study Roadmap page, and even the Recruiter Submissions view.
+
+#### 1.1 Socratic AI Hint Tutor (No-Spoiler Guided Coaching)
+- **Where:** Practice Arena ([`SocraticTutorPanel.tsx`](frontend/src/components/practice/SocraticTutorPanel.tsx)) · **Endpoint:** `POST /api/v1/ai-learning/tutor`
+- **How it works:** Rather than handing out copy-pasteable answers that short-circuit learning, the tutor coaches developers through a **4-level progressive hint ladder**:
+  1. **Level 1 — Gentle Nudge:** Clarifying question about problem goals, inputs, and constraints without revealing data structures.
+  2. **Level 2 — Conceptual Clue:** Points toward a helpful pattern, invariant, or data-structure category.
+  3. **Level 3 — Structured Strategy:** Outlines 2–3 high-level conceptual steps or edge cases to inspect in the learner's current code.
+  4. **Level 4 — Strong Nudge:** Pinpoints the exact reasoning gap or bug and offers a tiny pseudo-hint — still without writing the complete solution.
+- **Safety & UX:** Accepts multi-turn conversation history (up to 20 messages) and the candidate's live code draft, returning a concise nudge, one focused `guidingQuestion`, a concrete `suggestedNextStep`, and `conceptsToThinkAbout`. A server-side **spoiler guard** (`enforceNoSpoilers`) actively intercepts and redacts fenced code blocks if an LLM accidentally tries to leak a full function implementation.
+
+#### 1.2 AI Error & Stack-Trace Debugger
+- **Where:** Playground AI Panel & Practice Arena ([`AiErrorDebuggerPanel.tsx`](frontend/src/components/ai/AiErrorDebuggerPanel.tsx)) · **Endpoint:** `POST /api/v1/ai-learning/debug`
+- **How it works:** Feeds numbered source code, runtime/compile `errorMessage`, `stderr`, location metadata, and optional problem title across all **10 playground languages** (`javascript`, `typescript`, `python`, `go`, `java`, `sql`, `html`, `css`, `tailwind`, `reactmui`).
+- **Output:** Returns the classified `errorType`, a 1–2 sentence `plainEnglishSummary`, exact `rootCause`, detected `lineNumber`, 1–4 pinpoint **before/after line fixes**, a complete corrected `fixedCode` snippet (one-click apply in the editor), and a `preventionTip`.
+- **Offline fallback:** Pattern-classifies `TypeError`, `ReferenceError`/`NameError`, `SyntaxError`/`IndentationError`, `IndexError`/`ArrayIndexOutOfBounds`, `ZeroDivisionError`, `NullPointerException`/`NoneType`, and SQL errors while extracting line numbers via multi-language regexes.
+
+#### 1.3 AI Multi-Language Code Translator
+- **Where:** Playground AI Panel ([`PlaygroundAiPanel.tsx`](frontend/src/components/playground/PlaygroundAiPanel.tsx)) · **Endpoint:** `POST /api/v1/ai-learning/translate`
+- **How it works:** Translates code idiomatically between any two distinct SkillGauge playground languages — letting developers port solutions across **JavaScript, TypeScript, Python, Go, Java, SQL, HTML5, CSS3, Tailwind CSS, and React + MUI**.
+- **Runnable-output guarantees:** Enforces target-language conventions automatically (`package main` + `func main()` for Go, `public class Main` for Java, `function App()` using `mui.*` for React + MUI, SQLite dialect for SQL), and returns `notes`, `idiomsChanged`, and runtime `caveats` alongside clean unfenced code.
+
+#### 1.4 AI SQL Query Builder, Explainer & Optimizer
+- **Where:** Playground AI Panel (SQLite WASM mode) · **Endpoint:** `POST /api/v1/ai-learning/sql`
+- **How it works:** Tightly integrated with the **in-browser SQLite WASM runtime**. Before calling the API, the UI automatically inspects the live database schema (`SELECT sql FROM sqlite_master ...`) and — in `explain`/`optimize` modes — runs `EXPLAIN QUERY PLAN` on the user's query so the AI reasons over the **actual tables, columns, and scan plan**.
+- **Three Modes:**
+  - `generate`: Natural language → runnable SQLite 3 query matching the active schema.
+  - `explain`: Plain-English walkthrough of what a query returns, tables touched, and execution plan steps.
+  - `optimize`: Identifies Cartesian products, missing `ON` predicates, `SELECT *` overhead, and missing `LIMIT` clauses, outputting actionable `joinFeedback`, `optimizationTips`, and ready-to-run `CREATE INDEX` statements.
+
+#### 1.5 AI Test Failure Diagnoser (B2C Practice + B2B Recruiter Submissions)
+- **Where:** Practice Test Results ([`TestResults.tsx`](frontend/src/components/practice/TestResults.tsx)) & Recruiter Submissions ([`/recruiter/submissions`](frontend/src/app/recruiter/submissions/page.tsx)) · **Endpoint:** `POST /api/v1/ai-learning/diagnose-failure`
+- **How it works:** Instead of leaving developers staring at a red "Wrong Answer" badge, the diagnoser traces the candidate's **actual code** step-by-step against the failing test case (3–8 concise dry-run steps showing variable state and notes).
+- **Failure Taxonomy:** Classifies errors into `wrong-answer`, `runtime-error`, `edge-case`, `off-by-one`, `type-mismatch`, or `timeout`, and returns `summary`, `rootCause`, `expectedVsActual`, and minimal `fixHints`.
+- **Spoiler-Safe Hidden Cases:** When `isHidden: true`, the expected output literal is stripped before prompting so the AI explains the failing pattern and edge case without ever leaking secret test answers.
+- **Recruiter Integration:** On `/recruiter/submissions`, recruiters can click to diagnose any candidate's assessment code submission against hidden evaluation results to speed up technical review.
+
+#### 1.6 Personalized AI Study Roadmap
+- **Where:** [`/study-roadmap`](frontend/src/app/study-roadmap/page.tsx) ([`StudyRoadmapClient.tsx`](frontend/src/components/roadmap/StudyRoadmapClient.tsx)) · **Endpoint:** `POST /api/v1/ai-learning/roadmap`
+- **How it works:** Aggregates a learner's real cross-platform history:
+  - **Practice Arena** solves, attempt counts, and best pass ratios per topic
+  - **MCQ Certification Exams** (lazily graded against JSON question banks for accurate per-technology and topic percentages)
+  - **Coding Competitions** pass rates and tags
+- **Output:** Computes deterministic `weakTags` (with `high`/`medium`/`low` priority and score) and `strengths`, sets a `focusLevel` (`foundations`, `builder`, or `interview-ready`), and generates a **7-day weekly study plan** budgeted to the user's chosen `hoursPerWeek` (1–40 hrs). Every task validates `targetId` against SkillGauge's real curated problems and MCQ exams so recommendations link directly into executable pages with zero hallucinated IDs.
+
+---
+
+### 2. AI Code Coach & Big-O Complexity Profiler
+
+- **Where:** Practice Arena ([`AiCodeCoachPanel.tsx`](frontend/src/components/practice/AiCodeCoachPanel.tsx)) · **Endpoint:** `POST /api/v1/code-coach/analyze` (`aiCoachRateLimiter`, `optionalAuth`)
+- **Supported Languages:** JavaScript, TypeScript, Python, Go, Java
+- **Discussion:** Goes beyond "all tests passed" to provide mentor-grade code review:
+  - Estimates **current Time & Space Big-O** (accounting for sorting, slicing/copying inside loops, recursion stacks, and hash maps) alongside **optimal complexity targets**.
+  - Scores solution quality on a **0–100 readiness scale**.
+  - Lists concrete **strengths**, **code smells**, **missed edge cases**, and **refactoring tips**.
+  - Generates a clean, idiomatic **refactored solution** preserving the original function signature.
+- **Offline Fallback:** Static loop-depth analyzer supporting Python indentation and brace-based languages (JS/TS/Go/Java), plus pattern checks for sorts, collections, early guards, debug logs, and `var` usage.
+
+---
+
+### 3. AI Video Interviews, Speech Pipelines & Hiring Recommendation Engine
+
+- **Where:** Interview Room ([`/interview/[token]`](frontend/src/app/interview/[token]/page.tsx)), Recruiter Reports ([`/recruiter/interviews`](frontend/src/app/recruiter/interviews)) · **Core Engine:** [`server/src/lib/aiInterview.ts`](server/src/lib/aiInterview.ts)
+- **End-to-End AI Pipeline:**
+  - **Browser Speech-to-Text & Text-to-Speech:** Candidates hear questions read aloud via `useSpeechSynthesis` and answer naturally using live browser transcription (`SpeechRecognition` / `webkitSpeechRecognition`) accompanied by an animated `AudioWaveVisualizer` — zero third-party app installs.
+  - **Per-Answer AI Grading:** Each spoken transcript is evaluated against the prompt, hints, expected keywords, model answer, hints used, speaking time, and proctoring signals. Produces a numeric `score`/`maxScore`, `verdict` (`EXCELLENT`, `GOOD`, `FAIR`, `WEAK`, `NO_ANSWER`), written `feedback`, `strengths`, `improvements`, `keywordHits`, `missingKeywords`, and a **0–1 confidence score**.
+  - **Session-Level Hiring Panel Summary:** Synthesizes all question scores and integrity telemetry into an executive `summary`, `strengths`, `improvements`, pass/fail status, and hiring decision (`STRONG_HIRE`, `HIRE`, `MAYBE`, `NO_HIRE`).
+  - **Recruiter Integrity Safety Guardrail:** Even if an LLM gives a positive technical evaluation, early termination or a session integrity score `< 70` overrides enthusiastic hiring recommendations (capping at `MAYBE` or forcing `NO_HIRE`).
+  - **Re-Review Support:** Recruiters can re-run AI review on any session via `POST /api/v1/interviews/:id/sessions/:sessionId/review` (e.g., after configuring an API key or upgrading models).
+  - **Offline Rubric Engine:** Scores keyword coverage (with basic stemming), depth vs. time budget, structural discourse markers, vocabulary richness, filler-word penalties, and hint penalties deterministically with zero external calls.
+
+---
+
+### 4. Real-Time AI Proctoring & Evidence Capture (Interviews + Assessments)
+
+- **Where:** Video Interviews (`useInterviewProctor.ts`) and Timed Coding/MCQ Assessments ([`AttemptProctorHud.tsx`](frontend/src/components/candidate/AttemptProctorHud.tsx))
+- **Video Interview Proctoring:**
+  - Pre-flight camera and microphone verification with live preview.
+  - Uses native `FaceDetector` API (with motion/brightness heuristics fallback) to detect **multiple faces**, **candidate absence / obscured face**, **suspected secondary devices**, and **poor lighting**.
+  - Monitors ambient noise via **Web Audio RMS thresholds** for sustained second voices or background noise.
+  - Tracks **fullscreen exits, tab switches, and copy/paste attempts** alongside compressed **base64 JPEG evidence snapshots** captured at violation moments (400 KB cap, larger JSON body limit on `/api/v1/interview-sessions`).
+  - Server computes a **0–100 integrity score** and supports **critical violation auto-termination** with 0 marks.
+- **Assessment Exam AI Proctoring HUD:**
+  - Opt-in per assessment, toggleable directly by platform admins via `PATCH /api/v1/admin/assessments/:id/ai-proctoring`.
+  - Runs a compact, minimizable webcam/microphone/face monitor overlay inside `AttemptRunner`, logging camera denial, multiple faces, and absence events into `AntiCheatingEvent`.
+
+---
+
+### 5. AI Resume Analyzer, 16-Action Writing Studio, Vision OCR & Job Tailoring
+
+All resume AI endpoints live under `/api/v1/resumes` ([`server/src/modules/resumes/`](server/src/modules/resumes/)) and support **zero-login guest sessions** via `x-guest-id` as well as authenticated accounts.
+
+- **6-Pillar ATS Scoring Engine (`POST /api/v1/resumes/analyses`):**
+  - Accepts resumes from the **Visual Builder**, **uploaded files**, or **public URLs** (with SSRF protection and Google Drive/Dropbox link normalization).
+  - Computes a **0–100 overall score** across 6 weighted pillars: **ATS Readability (25)**, **Experience Impact (25)**, **Skills (20)**, **Summary (10)**, **Education/Projects (10)**, and **Grammar (10)**.
+  - Outputs ATS extraction health, heading checks, risk flags, contact verification, prioritized **action plan** (critical / high-impact / optional), and an optional **job-match report**.
+- **AI Resume Writing Assistant — 16 Specialized Actions (`POST /api/v1/resumes/ai/assist`):**
+  1. `improve-bullet` — action-verb rewrite stripping passive filler
+  2. `xyz-bullet` — Google's XYZ formula (`Accomplished [X] as measured by [Y], by doing [Z]`)
+  3. `generate-role-bullets` — 3 metric-driven accomplishment bullets for a target role
+  4. `highlight-impact` — emphasizes measurable business & engineering outcomes
+  5. `professional-tone` — polished executive phrasing
+  6. `make-concise` — punchy, scannable tightening
+  7. `make-clearer` — recruiter-friendly clarity pass
+  8. `fix-grammar` — grammar, tense, spelling, and punctuation fixes
+  9. `improve-summary` — sharpens 2–3 sentence summary
+  10. `generate-summary` — drafts a tailored summary from scratch
+  11. `generate-summary-variations` — 3 distinct options (*Impact*, *Architecture*, *Leadership*)
+  12. `suggest-skills` — 10–15 ATS-friendly role skills
+  13. `tailor-to-job` — aligns section text with JD keywords
+  14. `tailor-bullets` — 3 JD-aligned accomplishment bullets
+  15. `cover-letter` — concise (<250 word) tailored cover letter
+  16. `interview-questions` — 6 tailored technical + behavioral questions
+  *(Includes deterministic offline templates for core rewriting and skill-suggestion actions.)*
+- **Multimodal Vision OCR (`POST /api/v1/resumes/extract-file`):**
+  - Accepts image resumes (`.png`, `.jpg`, `.jpeg`, `.webp`) and uses `callLlmText` **multimodal vision** to transcribe headings, bullets, dates, contact info, skills, and work history verbatim.
+  - Complements text-based PDF extraction (`pdf-parse` + fallback) and plain text / markdown uploads.
+- **Job-to-Resume Tailoring & Keyword Matching (`JobTailorModal`, `ResumeJobTailorHero`, `POST /api/v1/resumes/fetch-url`):**
+  - Imports job descriptions via pasted text or live URL fetch, calculates technical skill match percentage, surfaces missing keywords with one-click skill insertion, and chains directly into AI tailoring actions.
+
+---
+
+### AI Configuration & Environment Variables
+
+Add any of the following to `server/.env` (optional — every feature still works offline via deterministic fallbacks if omitted):
+
+```env
+# Provider selection: "auto" (default), "gemini", or "openai"
+AI_PROVIDER="auto"
+AI_ENABLED="true"
+AI_TIMEOUT_MS=45000
+
+# Option 1: Google Gemini (auto-selected when GEMINI_API_KEY is set)
+GEMINI_API_KEY="your-gemini-api-key"
+GEMINI_MODEL="gemini-2.5-flash"
+
+# Option 2: Any OpenAI-compatible endpoint (OpenAI, Groq, OpenRouter, Ollama, etc.)
+AI_API_KEY="your-openai-compatible-key"
+AI_BASE_URL="https://api.openai.com/v1"
+AI_MODEL="gpt-4o-mini"
+```
+
+### Known AI Limitations & Planned AI Expansion
+
+To stay transparent about current boundaries:
+- Browser `SpeechRecognition` is Chromium-oriented (Firefox/Safari candidates may need server-side STT).
+- Native `FaceDetector` is Chromium-only (other browsers fall back to motion/brightness heuristics).
+- Scanned image-only PDFs are not yet OCR'd (standalone PNG/JPG/WEBP images use Vision OCR).
+- Per-company AI token/cost metering in the `CreditTransaction` ledger is planned.
+
+See **[`AI_FEATURES.md`](AI_FEATURES.md)** for the full catalog of **40 planned AI features** (conversational AI voice interviewer, multimodal snapshot vision proctoring, AI assessment & problem generator, AI written-answer auto-grader, semantic `pgvector` talent search, MOSS/AST plagiarism detection, and more).
+
+---
+
+## Other Platform Features (B2B & B2C)
+
+Beyond AI, SkillGauge ships **23 backend domain modules**, **38 Prisma database models**, and dedicated Next.js App Router portals covering the entire hiring, assessment, and developer-growth lifecycle.
+
+```mermaid
+mindmap
+  root((SkillGauge Platform))
+    AI Suite
+      6-Tool Learning AI Suite
+      Big-O Code Coach
+      Video Interview Grading
+      Resume AI & Vision OCR
+    Jobs & ATS Pipeline
+      Global Job Board
+      Branded Career Pages
+      Custom Application Forms
+      One-Click Exam/Interview Invite
+    Assessment & Integrity
+      Coding, MCQ & Written
+      Server-Authoritative Timer
+      Exam Hall Guard (Tab Lock)
+      Anti-Cheating Audit Reports
+    Execution & Sandboxing
+      CodeRunner Proxy
+      Local Node VM Sandbox
+      Pyodide & SQLite WASM
+      Web Worker & Live Iframe
+    B2C Developer Suite
+      10-Language Playground
+      1000+ Practice Problems
+      MCQ Certification Exams
+      Contests & Leaderboards
+    Enterprise & Admin
+      4 RBAC Roles + Join Codes
+      Credit Wallet & SSLCommerz
+      Dual B2B/B2C Storefronts
+      Audit Logs & Admin Controls
+```
+
+### 1. Job Board, Branded Career Pages & Ashby-Style Hiring Pipeline
+- **Global Public Job Board (`/jobs`) & Company Career Pages (`/careers/[companySlug]`):** Discover open roles across companies with rich job descriptions, overview blocks, workplace type (`REMOTE`, `HYBRID`, `ON_SITE`), employment type (`FULL_TIME`, `PART_TIME`, `CONTRACT`, `INTERNSHIP`), seniority (`ENTRY`–`EXECUTIVE`), salary ranges, and equity/bonus info.
+- **Custom Application Form Builder:** Recruiters attach tailored screening fields supporting `text`, `textarea`, `select`, `radio`, `boolean`, `number`, `file`, and `url` inputs.
+- **Guest or Authenticated Applications (`/jobs/[id]` & `/candidate/applications`):** Candidates apply seamlessly whether signed in or browsing as guests, and logged-in candidates track every application status in one dashboard.
+- **Pipeline Management & One-Click Screening (`/recruiter/jobs`):** Full applicant stage tracking (`APPLIED → SCREENING → SHORTLISTED → INTERVIEWING → OFFERED → HIRED / REJECTED / WITHDRAWN`), direct links to pre-configured assessments/interviews, and one-click actions to **invite applicants to an Assessment or AI Video Interview**.
+
+### 2. Dual B2B & B2C Experience & Marketing Storefronts
+- **Dedicated Audience Routes:** Tailored landing experiences for recruiters/enterprises ([`/b2b`](frontend/src/app/b2b/page.tsx)) and individual developers ([`/b2c`](frontend/src/app/b2c/page.tsx)), plus a unified homepage ([`/`](frontend/src/app/page.tsx)) featuring audience tabs, interactive hero showcases, Bento feature grid, workflow walkthrough, live job showcase, and `HomeRouteGuard`.
+
+### 3. Exam Hall Guard & Anti-Cheating Proctoring
+- **Real-Time Cross-Tab Locking ([`ExamHallGuard.tsx`](frontend/src/components/proctoring/ExamHallGuard.tsx), [`exam-tab-guard.ts`](frontend/src/lib/exam-tab-guard.ts)):** Uses `BroadcastChannel` (instant join/leave sync) paired with a `localStorage` heartbeat registry (resilient across reloads/crashes) to detect any other open SkillGauge tab in real time. While an exam, attempt, or interview is active, opening another tab, losing focus/visibility, or exiting fullscreen obscures and locks the viewport (keeping timers, answers, and media streams mounted) and **auto-unlocks** as soon as compliance is restored.
+- **Server-Authoritative Clock:** Attempt start/expiration times are enforced exclusively by the backend database clock, preventing client-side time tampering and auto-submitting expired attempts.
+- **Telemetry & Multi-Session Prevention:** Logs tab switches, window blurs, fullscreen exits, and copy/paste attempts; flags concurrent logins from differing IPs or user agents (`AttemptSession`); generates recruiter-ready anti-cheating audit timelines.
+
+### 4. Authentication, Authorization & Security
+- **4-Tier RBAC:** Strict middleware permissions separating `CANDIDATE`, `RECRUITER`, `COMPANY`, and `ADMIN`.
+- **Friendly Company Join Codes:** Recruiters join organizations using human-readable codes (e.g., `TECHCOR-0001`).
+- **Dedicated Onboarding Portals:** Separate registration flows for candidates (`/register/candidate`), recruiters (`/register/recruiter`), and companies (`/register/company`).
+- **Dual-Token JWT Rotation & Email Verification:** Short-lived access tokens paired with hashed, revocable DB-persisted `RefreshToken` records, single-use hashed email verification tokens (Nodemailer/SMTP with auto-verify fallback for local dev), password reset/change flows, and soft deletion (`deletedAt`).
+
+### 5. Company, Team & Credit Wallet Management
+- **Organization Branding & Team Hierarchy:** Company profiles, logos, slugs, categories, and seat roles (`OWNER`, `ADMIN`, `MEMBER`).
+- **Prepaid Credit Wallet & Ledger:** Companies hold credit balances debited on assessment/interview usage, backed by an immutable `CreditTransaction` audit ledger.
+
+### 6. Problem & Question Bank Management
+- **Multi-Format Authoring:** Supports **CODING**, **MCQ**, and **WRITTEN** questions with dual-layer test cases (visible examples + hidden grading cases), tags, categories, difficulty (`EASY`, `MEDIUM`, `HARD`), and time/memory limits.
+- **Full-Text Search & Telemetry:** Indexed search across titles, descriptions, and tags, tracking attempts, solves, success rates, and average scores.
+- **Curated Bank:** Seeded and script-verified **1,000+ problems** covering JavaScript, TypeScript, Python, React, Next.js, CSS, HTML, SQL, and DevOps.
+
+### 7. Assessment Engine & Exam Workflows
+- **Full Lifecycle & Access Policies:** Governed state machine (`DRAFT → PUBLISHED → ACTIVE → CLOSED → ARCHIVED`), supporting `PUBLIC`, `PRIVATE`, `INVITATION_ONLY`, and `ACCESS_CODE` access levels.
+- **Configurable Exam Rules:** Duration, passing score, max attempts, per-candidate problem/option shuffling, section grouping, reusable **Assessment Templates**, one-click cloning, restore/archive, **candidate comparison** (`/assessments/:id/candidates/compare`), history, and result recalculation.
+
+### 8. Code Execution & Hybrid Evaluation Engine
+- **Pluggable Sandboxed Runner:** Decoupled `CodeRunner` interface supporting remote sandboxes (e.g., Judge0) plus an opt-in local Node.js `vm` sandbox (`ALLOW_LOCAL_SANDBOX="true"`) with CPU timeout budgets.
+- **Hybrid Grading Workflow:** Instant automated evaluation for Coding and MCQ questions combined with manual recruiter grading queues for Written responses and automatic attempt score/rank recalculation.
+
+### 9. Candidate Recruitment Workflows & Collaboration
+- **Single-Use Secure Invitations:** Tokenized email invites (`PENDING → ACCEPTED → REJECTED → EXPIRED → COMPLETED`) bound to candidate email addresses.
+- **Assessment Pipeline & Notes:** Candidate stage tracking (`INVITED → STARTED → COMPLETED → SHORTLISTED → INTERVIEW → HIRED → REJECTED`) plus shared or private internal recruiter notes (`notes/`).
+
+### 10. Results, Analytics & Performance Reports
+- **Detailed Scorecards:** Percentage, points, pass/fail status, percentile ranking, and skill-wise breakdowns.
+- **Reporting & Exports:** Aggregated recruiter assessment reports with CSV export, Redis-cached company analytics dashboards, and automated candidate result emails.
+
+### 11. Visual Resume Builder & ATS Templates
+- **Structured JSON Builder (`/resume-builder`):** Form-driven authoring with real-time preview, font/accent/section reordering, immutable version snapshots (`ResumeVersion`), public shareable URLs (`/resumes/shared/:slug`), and print-ready PDF stylesheets.
+- **Zero-Login Guest Mode:** Anonymous visitors can build, version, save, and analyze resumes immediately using browser-persistent guest sessions.
+
+### 12. B2C Developer Suite: Playground, Practice, Exams & Competitions
+- **10-Language Browser Playground (`/playground`):** Monaco-powered IDE running **JavaScript & TypeScript** (dedicated Web Worker), **Python** (CPython via Pyodide WASM), **SQL** (in-browser SQLite WASM with table viewer & schema introspection), **HTML/CSS/Tailwind/React+MUI** (live sandboxed iframe with console forwarding), and **Go/Java** (remote sandbox proxy).
+- **Practice Arena (`/practice`):** LeetCode-style workspace with difficulty/topic filters, automated test runner, integrated **AI Code Coach**, **Socratic Tutor**, and **Test Failure Diagnoser**.
+- **Standardized Technology Certification Exams (`/exams`):** Timed MCQ certification tracks with auth gate, instructions, Exam Hall Guard locking, and instant graded scorecards.
+- **Coding Competitions (`/competitions`):** Timed contests with registration cards, guarded attempt workspaces, result breakdowns, and live leaderboards.
+
+### 13. Payments, Billing & SSLCommerz Integration
+- **Credit Package Store (`/recruiter/credits`):** Tiered credit packages integrated with **SSLCommerz** checkout (`success`, `fail`, `cancel` callbacks), an **idempotent IPN webhook** preventing duplicate credit allocation, and full transaction receipt history.
+
+### 14. Platform Administration, Governance & Notification Hub
+- **Admin Control Center (`/admin`):** Platform-wide revenue, active users, companies, problems, assessments, and payment monitoring.
+- **Governance Controls:** Suspend/activate/reassign user roles, toggle **per-assessment AI proctoring**, review immutable **`AuditLog`** entries (actor, entity diff, IP, user agent, timestamp), and manage in-app notifications (`/notifications`) across invitations, results, and billing events.
+
+---
+
+## System Architecture
 
 ```mermaid
 graph TD
     subgraph Client ["Frontend (Next.js 14 App Router)"]
         UI["React 18 + Tailwind CSS + Radix UI"]
         Monaco["Monaco Code Editor"]
-        ClientSandbox["Web Worker / Pyodide / SQLite WASM"]
+        ClientSandbox["Web Worker | Pyodide WASM | SQLite WASM | Iframe"]
+        Guard["Exam Hall Guard (BroadcastChannel + Heartbeat)"]
+        Proctor["Browser AI Telemetry (FaceDetector + Web Audio + STT/TTS)"]
         State["Zustand + TanStack Query"]
     end
 
     subgraph API ["Backend API (Express 5 + TypeScript)"]
-        Router["Domain Routers /api/v1"]
-        Middlewares["Auth (JWT) | Zod Validate | Rate Limiter | Helmet"]
-        Modules["Modules: Auth, Assessments, Attempts, Interviews, Resumes, Payments"]
+        Router["Domain Routers (/api/v1 — 23 Modules)"]
+        Middlewares["Helmet | CORS | JWT RBAC | Zod | Rate Limiters | Request ID"]
+        LlmGW["Unified LLM Gateway (llm.ts) + Offline Fallbacks"]
         RunnerProxy["CodeRunner Interface"]
     end
 
     subgraph Storage ["Data & Cache Layer"]
-        PG[("PostgreSQL (Prisma 7 ORM)")]
-        RedisCache[("Redis (Caching & Rate Limiting)")]
+        PG[("PostgreSQL (Prisma 7 — 38 Models)")]
+        RedisCache[("Redis (Optional Caching & Rate Limiting)")]
     end
 
     subgraph External ["External Services"]
+        LLM["Google Gemini / OpenAI-Compatible API"]
         Mail["SMTP / Nodemailer"]
         PaymentGateway["SSLCommerz Payment Gateway"]
-        RemoteSandbox["Judge0 / Go Playground / Isolated Code Runner"]
-        OpenAI["OpenAI API (GPT-4o Evaluation)"]
+        RemoteSandbox["Judge0 / Go Playground / Isolated Runner"]
     end
 
     UI --> State
     Monaco --> ClientSandbox
+    UI --> Guard
+    UI --> Proctor
     State -->|REST API / Cookies| Router
     Router --> Middlewares
-    Middlewares --> Modules
-    Modules --> PG
-    Modules --> RedisCache
-    Modules --> Mail
-    Modules --> PaymentGateway
-    Modules --> OpenAI
+    Middlewares --> PG
+    Middlewares --> RedisCache
+    Middlewares --> LlmGW
+    LlmGW --> LLM
+    Router --> Mail
+    Router --> PaymentGateway
     RunnerProxy --> RemoteSandbox
 ```
 
 ---
 
-## 📦 Implemented Feature Inventory
-
-SkillGauge currently includes **13 distinct functional modules** comprising **53+ production-grade features**:
-
-```mermaid
-mindmap
-  root((SkillGauge Engine))
-    Auth & Identity
-      4 Distinct RBAC Roles
-      Email Verification
-      JWT Dual-Token Rotation
-      Company Join Codes
-    Assessment Engine
-      Coding, MCQ & Written
-      Anti-Cheating Telemetry
-      Server-Authoritative Timer
-      Reusable Templates
-    Execution & Sandboxing
-      Remote Sandbox Integration
-      Local Dev VM Runner
-      In-Browser WASM Pyodide
-      In-Browser SQLite WASM
-    AI Video Interviews
-      Webcam & Mic Telemetry
-      Proctoring Violation Engine
-      Evidence Snapshot Capture
-      AI Rubric & Transcripts
-    Resume & ATS Suite
-      Visual Drag-and-Drop Builder
-      Deterministic 0-100 Rubric
-      Job Description Keyword Match
-      Zero-Login Guest Mode
-    B2C Developer Suite
-      10-Language Browser Playground
-      1000+ Problem Practice Arena
-      Standardized Technology Exams
-      Contests & Leaderboards
-    Recruiter Suite & Admin
-      Applicant Pipeline Tracking
-      Candidate Notes System
-      Company Analytics & CSV Export
-      Audit Logs & Moderation
-```
-
-### 1. Authentication, Authorization & Security (7 Features)
-- **Role-Based Access Control (RBAC):** Strict permissions dividing `CANDIDATE`, `RECRUITER`, `COMPANY` (company administrator), and `ADMIN`.
-- **Friendly Company Join Codes:** Recruiters onboard onto companies using human-readable codes (e.g., `TECHCOR-4F2A19`) rather than cumbersome UUIDs.
-- **Dedicated Registration Portals:** Distinct, customized onboarding flows for candidates, recruiters, and companies.
-- **Email Verification Tokens:** Single-use, hashed verification tokens dispatched via Nodemailer and SMTP, with auto-verification fallback for local development.
-- **Dual-Token JWT Rotation:** Short-lived access tokens paired with database-persisted, hashed refresh tokens (`RefreshToken`) supporting granular revocation.
-- **Self-Service Profile & Password Lifecycle:** Endpoints for changing passwords, resetting forgotten passwords, and editing personal skills, bios, and links.
-- **Soft Deletion (`deletedAt`):** Safe, recoverable record lifecycle ensuring audit integrity.
-
-### 2. Company & Recruiter Team Management (4 Features)
-- **Company Profiles & Branding:** Manage organizational metadata, logos, industry categories, team sizes, and public links.
-- **Team Role Hierarchy:** Fine-grained internal roles (`OWNER`, `ADMIN`, `MEMBER`) governing team recruiter seats.
-- **Prepaid Credit Wallet:** Companies hold credit balances debited when assessments and interview links are published.
-- **Credit Transaction Ledger:** Complete audit log (`CreditTransaction`) tracking purchases, debits, adjustments, and refunds.
-
-### 3. Problem & Question Bank Management (6 Features)
-- **Multi-Format Questions:** Full authoring support for **CODING**, **MCQ** (Multiple Choice), and **WRITTEN** (subjective / essay) problems.
-- **Dual-Layer Test Cases:** Visible example test cases for candidate guidance alongside hidden validation test cases for strict grading.
-- **Rich Question Metadata:** Categorization, tags, difficulty levels (`EASY`, `MEDIUM`, `HARD`), time limits, and memory limits.
-- **Full-Text Problem Search:** Indexed search across titles, tags, problem statements, and technologies.
-- **Usage & Performance Telemetry:** Built-in tracking for times attempted, times solved, success rates, and average scores per problem.
-- **Massive Curated Problem Bank:** Seeded with **1,000+ problems** spanning JavaScript, TypeScript, Python, React, Next.js, CSS, HTML, SQL, and DevOps.
-
-### 4. Assessment Engine & Exam Workflows (6 Features)
-- **Configurable Assessment Parameters:** Tailor exam duration, passing score percentage, maximum attempt limits, and point weightings.
-- **Governed Assessment State Machine:** Strict lifecycle transitions: `DRAFT → PUBLISHED → ACTIVE → CLOSED → ARCHIVED`.
-- **Granular Access Control Policies:** Configure assessments as `PUBLIC`, `PRIVATE`, `INVITATION_ONLY`, or protected by `ACCESS_CODE`.
-- **Anti-Bias Randomization:** Per-candidate problem shuffling and MCQ option shuffling to deter answer sharing.
-- **Assessment Templates:** Save completed assessments as reusable blueprints to generate new tests with one click.
-- **Cloning & Sectional Problem Grouping:** Duplicate existing assessments and organize problems into distinct test sections.
-
-### 5. Timed Attempts & Anti-Cheating Proctoring (4 Features)
-- **Server-Authoritative Clock:** The server is the single source of truth for attempt durations. Clocks cannot be manipulated client-side, and attempts auto-submit on expiration.
-- **Proctoring Telemetry Tracking:** Real-time capture of client-side infractions:
-  - Tab switching
-  - Window blur and focus loss
-  - Fullscreen exits
-  - Copy and paste attempts
-- **Multi-Session & Concurrent Access Prevention:** Detects and flags simultaneous sessions from different IPs or user agents (`AttemptSession`).
-- **Anti-Cheating Audit Report:** Generates an infraction timeline and risk score for recruiter review.
-
-### 6. Code Execution & Evaluation Engine (5 Features)
-- **Pluggable Sandboxed Architecture:** Remote execution decoupled from the API server via the `CodeRunner` interface (supports Judge0 / remote sandbox containers).
-- **Local Dev Sandbox:** Safe Node.js `vm` execution runner with CPU timeout budgets for fast local development.
-- **Automated Test Evaluation:** Measures code execution time, memory usage, stdout, and error traces against all test cases.
-- **Hybrid Scoring Workflow:** Instant automated grading for Coding and MCQ questions paired with recruiter review queues for Written responses.
-- **Dynamic Result Recalculation:** Recomputes attempt totals and rankings automatically when written scores are updated.
-
-### 7. Candidate Recruitment Workflows (4 Features)
-- **Single-Use Secure Exam Invitations:** Token-protected email invitations bound to candidate emails that invalidate upon completion.
-- **Candidate Invitation Lifecycle:** Granular status tracking: `PENDING → ACCEPTED → REJECTED → EXPIRED → COMPLETED`.
-- **Recruitment Pipeline Stages:** Candidate tracking across stages: `INVITED → STARTED → COMPLETED → SHORTLISTED → INTERVIEW → HIRED → REJECTED`.
-- **Candidate Collaboration Notes:** Shared or private internal recruiter notes attached to candidate profiles.
-
-### 8. Results, Analytics & Performance Reports (5 Features)
-- **Comprehensive Scorecards:** Displays percentage, points earned, pass/fail status, and percentile ranking.
-- **Skill-Wise Breakdown:** Categorizes candidate performance across distinct technical competencies.
-- **Recruiter Assessment Reports & CSV Export:** Aggregated performance tables with one-click CSV export for reporting.
-- **Company Analytics Dashboard:** High-level metrics on pass rates, candidate throughput, and problem drop-offs (Redis cached).
-- **Automated Candidate Result Emails:** Dispatches customized feedback emails immediately upon score release.
-
-### 9. AI Video Interviews (Proctored Asynchronous Interviews) (7 Features)
-- **Asynchronous Video Stream Flow:** Browser-based camera and microphone interview room requiring no third-party app installation.
-- **Dynamic Question Feeds:** Draws randomized questions from a technology bank combined with company-specific questions.
-- **Per-Question Timers & Progressive Hints:** Configurable per-question time limits (e.g. 5 minutes) with optional hint reveals.
-- **AI-Powered Proctoring Violation Engine:** Real-time automated detection of:
-  - Multiple faces detected in frame
-  - Face obscured or camera blocked
-  - Mobile phone or external electronic device usage
-  - Second voice or background noise detected
-  - Looking away from screen or tab switches
-- **Visual Evidence Capture:** Captures base64 JPEG snapshots at the exact moment of violation for recruiter review.
-- **Critical Violation Termination:** Configurable rules to terminate the session and assign 0 marks upon critical infractions.
-- **Automated AI Grading & Recommendation:** Evaluates transcripts against model rubrics and keywords, outputting strengths, weaknesses, and hiring recommendations (`STRONG_HIRE`, `HIRE`, `MAYBE`, `NO_HIRE`).
-
-### 10. Resume Builder & ATS Resume Analyzer (9 Features)
-- **Visual Resume Builder:** Form-driven and interactive resume builder backed by a structured JSON schema.
-- **ATS-Optimized Templates:** Professional, single-column and multi-column templates engineered for ATS parseability.
-- **Style Customization:** Real-time font family, accent color, and section reordering controls.
-- **Immutable Resume Versioning:** Save snapshots before tailoring resumes to specific roles.
-- **Public Shareable Links:** Publish resumes with unique web slugs (`/resumes/shared/:slug`).
-- **Print & PDF Layout:** Print stylesheets optimized for clean, multi-page PDF generation.
-- **Deterministic 0–100 ATS Scoring:** Evaluates resumes across 6 key pillars: ATS readability, experience impact, skills, summary, education/projects, and grammar.
-- **Job Description Match & Keyword Gap Analysis:** Compares resumes against job postings to identify missing keywords and skills.
-- **Anonymous Guest Mode:** Instant builder and analyzer access for unregistered visitors via browser-persistent guest sessions.
-
-### 11. Developer Practice Arena & Playground (B2C) (9 Features)
-- **10-Language Browser Playground:** Interactive IDE supporting JavaScript, TypeScript, Python, Go, Java, SQL, HTML, CSS, Tailwind, and MUI.
-- **Web Worker JavaScript/TypeScript Sandbox:** Zero-latency client-side compilation and execution in a dedicated worker.
-- **In-Browser Python REPL:** Full CPython execution inside WebAssembly via Pyodide.
-- **In-Browser SQLite WASM:** Client-side relational database playground pre-loaded with sample schemas and table viewers.
-- **Live HTML/CSS Preview:** Sandboxed iframe preview with bidirectional console message forwarding.
-- **Remote Sandbox Proxy:** Server proxy executing Go (via official Go playground) and Java (via Judge0) with stdout/stderr streaming.
-- **Practice Arena:** LeetCode-style problem-solving portal with Monaco editor, difficulty filters, and automated test runners.
-- **Standardized Technology Exams:** Free certification exams (React, JavaScript, Python, SQL, DevOps) with verifiable digital scorecards.
-- **Coding Competitions:** Timed hackathons and contests with public live leaderboards.
-
-### 12. Payments, Billing & Credit Wallet (4 Features)
-- **Credit Package Store:** Transparent tier-based credit packages for recruiters.
-- **SSLCommerz Payment Integration:** Secure checkout flow handling session initiation, success, failure, and cancellations.
-- **Idempotent IPN Webhook:** Instant Payment Notification webhook handler preventing duplicate credit allocation.
-- **Payment Transaction Logs:** Detailed financial receipts and transaction history records.
-
-### 13. Platform Administration & Security Governance (4 Features)
-- **Central Admin Control Center:** System dashboard displaying total platform revenue, active assessments, users, and companies.
-- **User Account Management:** Administrative tools to suspend, activate, delete, or reassign user roles.
-- **System Audit Logs (`AuditLog`):** Immutable logging recording actor IDs, actions, entity diffs, timestamps, IPs, and user agents.
-- **Notification Hub:** In-app notification center for invitations, results, payments, and system alerts.
-
----
-
-## 🔍 Code Review & Engineering Highlights
-
-```
-================================================================================
-                    SKILLGAUGE CODE HEALTH AUDIT
-================================================================================
-Architecture           [████████████████████] 100% - Clean Domain Layering
-Type Safety            [████████████████████] 100% - Strict TypeScript + Zod
-Security Model         [████████████████░░░░]  85% - JWT Rotation + RBAC + Sandbox
-Database Design        [██████████████████░░]  90% - 34 Prisma Models + Indexes
-Observability          [████████████████░░░░]  80% - Correlation IDs + Logs
-================================================================================
-```
-
-### Key Engineering Strengths
-1. **Zero Server Code Execution:** Arbitrary candidate code is never executed directly inside the Node.js API process. It is dispatched to isolated workers or containers.
-2. **Clock Drift Immunity:** The server calculates attempt durations against database timestamps, completely neutralizing client clock manipulation.
-3. **Graceful Degradation:** Both the AI Video Interview and the Resume ATS Analyzer include deterministic fallback scoring engines when external LLMs are unavailable.
-4. **Structured Request Correlation:** Every incoming HTTP request is tagged with an `X-Request-Id` header for end-to-end trace correlation in logs.
-
-### Key Architectural Recommendations
-* **Rate-Limit Guest Identity Creation:** In `server/src/modules/resumes/guestIdentity.ts`, limit on-demand `prisma.user.create()` and bcrypt calls for anonymous visitors to protect against database bloat and CPU exhaustion.
-* **Guest-to-User Account Merge:** Automatically associate guest resumes and analyses with a user's account when they register or log in.
-* **Reactivate Uptime Health Check:** Enable the `/health` endpoint in `server/src/app.ts` to support container and orchestration health probes.
-
----
-
-## 🚀 Feature Roadmap — What We Can Add Next
-
-A prioritized roadmap of **25 high-impact features** across 5 strategic tiers to scale SkillGauge to enterprise standards:
-
-```mermaid
-flowchart LR
-    Tier1["Tier 1: Immediate Enhancements<br>(Core Polish)"] --> Tier2["Tier 2: Real-Time Collaboration<br>(Live Coding)"]
-    Tier2 --> Tier3["Tier 3: Enterprise Superpowers<br>(B2B Scale)"]
-    Tier3 --> Tier4["Tier 4: Gamification & B2C<br>(Community)"]
-    Tier4 --> Tier5["Tier 5: Global Scale & AI<br>(Monetization)"]
-```
-
-### 🎯 Tier 1: Immediate Enhancements (Core Polish)
-| Feature | Target Audience | Description | Impact |
-| :--- | :--- | :--- | :--- |
-| **1. Guest Resume Account Claiming** | Candidates | Automatically transfer all guest resumes and ATS reports to a registered account upon sign-up. | High |
-| **2. Server-Side PDF Microservice** | Candidates / Recruiters | Replace client-side browser print with a headless Chromium (Puppeteer) service for pixel-perfect PDF downloads. | High |
-| **3. Code Plagiarism & MOSS Engine** | Recruiters | Implement AST token similarity detection to identify code shared between candidates or copied from the web. | High |
-| **4. AI Practice Mock Interviews** | Candidates | Allow individual developers to take practice video interviews with AI feedback before official company screenings. | High |
-| **5. Health & Prometheus Metrics** | DevOps | Re-enable `/health` with ping checks for PostgreSQL and Redis, and expose `/metrics` for Prometheus. | Medium |
-
-### ⚡ Tier 2: Real-Time Collaboration & Live Interviews
-| Feature | Target Audience | Description | Impact |
-| :--- | :--- | :--- | :--- |
-| **6. Live 1-on-1 Pair Programming** | Recruiters & Candidates | Real-time collaborative coding room with shared Monaco editor (CRDT/Yjs), WebRTC audio/video call, and shared execution. | High |
-| **7. Candidate Screen Share Proctoring** | Recruiters | Stream candidate screen shares during coding assessments to detect unauthorized tabs or secondary IDEs. | High |
-| **8. WebSocket / SSE Notification Stream** | All Users | Push live notifications, real-time proctoring alerts, and contest leaderboard updates without page refreshes. | Medium |
-| **9. Interactive STDIN Terminal** | Candidates | Support real-time interactive terminal input/output for coding problems instead of static batch strings. | Medium |
-| **10. System Design Whiteboard** | Recruiters & Candidates | An integrated collaborative canvas (Excalidraw-style) for architecture and system design interviews. | High |
-
-### 🏢 Tier 3: Enterprise & Recruiter Superpowers
-| Feature | Target Audience | Description | Impact |
-| :--- | :--- | :--- | :--- |
-| **11. ATS Integrations (Greenhouse, Lever)** | Enterprise | Two-way API sync to automatically trigger SkillGauge assessments and sync scores back into candidate ATS pipelines. | High |
-| **12. AI Question & Test Case Generator** | Recruiters | Upload a job description or prompt and let an LLM generate custom coding problems, MCQs, and edge-case test suites. | High |
-| **13. Custom White-Labeling & Branding** | Enterprise | Custom subdomains (`assess.company.com`), branded email templates, company logos, and color palettes. | High |
-| **14. Bulk Candidate CSV Dispatch** | Recruiters | Upload candidate CSV rosters with automated batch exam invitation dispatching. | Medium |
-| **15. Talent Pool Semantic Search** | Recruiters | Search past candidate submissions and resumes using natural language (e.g. *"Show candidates with >80% on Node.js and SQL"*). | High |
-
-### 🎮 Tier 4: Candidate Experience & Gamification
-| Feature | Target Audience | Description | Impact |
-| :--- | :--- | :--- | :--- |
-| **16. Daily Coding Challenges & Streaks** | Candidates | Daily problem drops with calendar streak tracking, solution discussions, and achievement badges. | High |
-| **17. Verified Public Developer Profile** | Candidates | Shareable portfolio pages (`skillgauge.com/@username`) showcasing verified test badges, competition rankings, and public resumes. | High |
-| **18. AI Code Complexity Assistant** | Candidates | Instant post-submission breakdown of Big-O time and space complexity with actionable refactoring advice. | Medium |
-| **19. Community Solutions & Editorial** | Candidates | LeetCode-style community solution discussions, upvoting, and official editorial walk-throughs. | Medium |
-| **20. Curated Learning Roadmaps** | Candidates | Structured learning paths (Frontend, Backend, DevOps, DSA) that recommend practice problems as candidates progress. | Medium |
-
-### 🌐 Tier 5: Global Expansion & Monetization
-| Feature | Target Audience | Description | Impact |
-| :--- | :--- | :--- | :--- |
-| **21. Global Payment Gateways (Stripe, PayPal)** | Enterprise & Candidates | Multi-currency card processing to support international recruiters alongside SSLCommerz. | High |
-| **22. SaaS Recurring Subscriptions** | Enterprise | Monthly and annual subscription tiers (Starter, Growth, Enterprise) with seat licenses in addition to credit packages. | High |
-| **23. Conversational AI Voice Interviewer** | Enterprise & Candidates | Upgrade video interview AI to an interactive conversational voice agent (OpenAI Realtime API) that asks follow-up questions dynamically. | High |
-| **24. Multilingual Platform (i18n)** | All Users | Full localization support for candidate assessment interfaces and problem statements. | Medium |
-| **25. Git Repository Project Assessments** | Enterprise & Candidates | Candidates clone a GitHub repository, implement features, and submit via git push, evaluated by automated CI/CD test suites. | High |
-
----
-
-## 🔄 End-to-End Workflow
+## End-to-End Platform Workflow
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor Recruiter as Recruiter / Company
-    actor Candidate as Candidate
-    participant Server as SkillGauge Server
-    participant Worker as Code / AI Sandbox
+    actor Candidate as Candidate / Developer
+    participant Server as SkillGauge API
+    participant AI as LLM Gateway / Fallbacks
     participant DB as PostgreSQL / Redis
 
-    Recruiter->>Server: Create Assessment / Video Interview
-    Recruiter->>Server: Invite Candidate by Email
-    Server-->>Candidate: Email with Single-Use Secure Exam Link
-    Candidate->>Server: Open Link & Authenticate
-    Server->>Server: Validate single-use link & start timer
-    Candidate->>Server: Submit Code / Answer Spoken Question
-    Server->>Worker: Dispatch to Sandbox / AI Evaluation
-    Worker-->>Server: Return Execution Metrics / AI Scores
-    Server->>DB: Store Result & Recalculate Ranking
-    Server-->>Candidate: Email Result Scorecard
-    Server-->>Recruiter: Update Dashboard, Anti-Cheating & Reports
+    Recruiter->>Server: Publish Job Posting / Assessment / AI Video Interview
+    Candidate->>Server: Apply via Career Page or Practice with AI Tutor & Roadmap
+    Recruiter->>Server: Invite Candidate (Single-Use Secure Link)
+    Candidate->>Server: Enter Exam Hall Guard & Complete Timed Test / Video Interview
+    Server->>AI: Evaluate Transcripts / Diagnose Failures / Review Code
+    AI-->>Server: Structured Scores, Big-O, Dry-Run Trace & Hiring Decision
+    Server->>DB: Persist Results, Integrity Score & Audit Trail
+    Server-->>Candidate: Result Scorecard & Feedback
+    Server-->>Recruiter: Hiring Pipeline, Anti-Cheating Evidence & CSV Reports
 ```
 
 ---
 
-## 📁 Repository Structure
+## Engineering Highlights & Code Health
 
-```
+- **38 Prisma Models** across **23 domain-driven Express 5 modules** with strict TypeScript + Zod validation.
+- **Zero Arbitrary Server Code Execution:** Candidate code never executes directly inside the main API process — it runs in client Web Workers / WASM, remote sandboxes, or opt-in isolated `vm` workers.
+- **Resilient AI Testing:** Dedicated Vitest suites covering both the AI Code Coach ([`server/tests/coach.test.ts`](server/tests/coach.test.ts)) and the 6-tool Learning AI suite ([`server/tests/learning-ai.test.ts`](server/tests/learning-ai.test.ts)).
+- **Request Correlation & Structured Logging:** Every HTTP request receives an `X-Request-Id` header logged alongside status code, duration, and user ID (without secrets).
+- **Notable Operational Notes:**
+  - The `/health` check route in [`server/src/app.ts`](server/src/app.ts) is currently commented out — re-enable it before deploying behind container/load-balancer health probes.
+  - Rate-limiting anonymous guest identity creation in `server/src/modules/resumes/guestIdentity.ts` and supporting guest-to-account resume merging are recommended hardening items.
+
+---
+
+## Repository Structure
+
+```text
 SkillGauge/
-├── frontend/                       # Next.js 14 App Router Frontend
-│   ├── src/
-│   │   ├── app/                    # Pages & Route Handlers
-│   │   │   ├── admin/              # Admin dashboard & governance pages
-│   │   │   ├── candidate/          # Candidate portal (dashboard, attempts, results)
-│   │   │   ├── recruiter/          # Recruiter portal (assessments, interviews, reports)
-│   │   │   ├── interview/          # Proctored AI video interview room
-│   │   │   ├── playground/         # Multi-language browser code playground
-│   │   │   ├── practice/           # 1,000+ problem practice arena
-│   │   │   ├── exams/              # Standardized technology certification exams
-│   │   │   ├── competitions/       # Coding hackathons & live leaderboards
-│   │   │   ├── resume-builder/     # Visual resume authoring tool
-│   │   │   ├── resume-analyzer/    # ATS resume analyzer & job matching
-│   │   │   └── resume-templates/   # Template showcase gallery
-│   │   ├── components/             # Reusable UI primitives & feature components
-│   │   ├── hooks/                  # Custom React hooks (useResumes, useAuth, etc.)
-│   │   ├── lib/                    # API clients, playground runners, constants
-│   │   └── store/                  # Client state stores (Zustand)
-│   └── package.json
+├── frontend/                         # Next.js 14 App Router Frontend
+│   ├── scripts/                      # Practice & question bank builders/verifiers
+│   └── src/
+│       ├── app/
+│       │   ├── b2b/ & b2c/           # Audience-specific landing storefronts
+│       │   ├── jobs/ & careers/      # Public job board & company career pages
+│       │   ├── study-roadmap/        # Personalized AI 7-day study roadmap
+│       │   ├── practice/             # Practice Arena (Code Coach, Tutor, Diagnoser)
+│       │   ├── playground/           # 10-language browser IDE + AI tools panel
+│       │   ├── exams/                # Standardized MCQ certification exams
+│       │   ├── competitions/         # Timed coding contests & leaderboards
+│       │   ├── interview/[token]/    # Proctored AI video interview room
+│       │   ├── resume-builder/       # Visual resume authoring & versioning
+│       │   ├── resume-analyzer/      # 6-pillar ATS analyzer & job matching
+│       │   ├── resume-templates/     # ATS-optimized template gallery
+│       │   ├── resume-dashboard/     # Saved resumes & analysis history
+│       │   ├── candidate/            # Candidate dashboard, attempts & applications
+│       │   ├── recruiter/            # Assessments, jobs, interviews, credits & reports
+│       │   └── admin/                # Governance, AI proctoring toggle & audit logs
+│       ├── components/
+│       │   ├── ai/                   # Shared AI Error Debugger panel
+│       │   ├── playground/           # Workspace & AI Debug/Translate/SQL panel
+│       │   ├── practice/             # Socratic Tutor, Code Coach & TestResults
+│       │   ├── roadmap/              # StudyRoadmapClient
+│       │   ├── proctoring/           # ExamHallGuard & tab-restriction banners
+│       │   ├── candidate/            # AttemptRunner & AttemptProctorHud
+│       │   ├── interviews/           # Preflight, Runner, AudioWaveVisualizer
+│       │   ├── jobs/                 # Rich job description editor & renderer
+│       │   └── resume/               # Builder, preview, print & JobTailorModal
+│       ├── hooks/                    # useInterviewProctor, useSpeechSynthesis, useJobs, etc.
+│       ├── lib/                      # API clients, exam-tab-guard, playground runners
+│       └── store/                    # Zustand stores (practice, exams, competitions, auth)
 │
-├── server/                         # Express 5 + TypeScript REST API
-│   ├── src/
-│   │   ├── app.ts                  # App configuration & middleware pipeline
-│   │   ├── server.ts               # HTTP server entry point
-│   │   ├── config/                 # Environment variables & runtime settings
-│   │   ├── middlewares/            # Auth, validation, rate limiting, error handler
-│   │   ├── lib/                    # Prisma client, Redis, codeRunner, audit logger
-│   │   ├── modules/                # Domain-driven backend modules
-│   │   │   ├── admin/              # User/company administration
-│   │   │   ├── assessments/        # Assessment creation, lifecycle, templates
-│   │   │   ├── attempts/           # Timed attempt management & clock authority
-│   │   │   ├── auth/               # Registration, login, token refresh, verification
-│   │   │   ├── companies/          # Organization & team seat management
-│   │   │   ├── evaluations/        # Automated code & manual written scoring
-│   │   │   ├── interviews/         # Video interview management & AI proctoring
-│   │   │   ├── invitations/        # Single-use email invitations
-│   │   │   ├── payments/           # SSLCommerz payment integration
-│   │   │   ├── problems/           # Question bank CRUD & search
-│   │   │   ├── reports/            # Assessment reports & CSV export
-│   │   │   ├── results/            # Scorecards, percentiles, skill breakdowns
-│   │   │   ├── resumes/            # Resume builder, ATS analyzer & scoring
-│   │   │   ├── submissions/        # Code submissions & sandbox dispatch
-│   │   │   └── users/              # User profiles & settings
-│   │   └── routes/                 # Consolidated API routing table
-│   ├── prisma/                     # Database schema, migrations & seed scripts
-│   └── package.json
+├── server/                           # Express 5 + TypeScript REST API
+│   ├── prisma/                       # 38-model schema, migrations & seed script
+│   ├── tests/                        # Vitest suites (coach.test.ts, learning-ai.test.ts)
+│   └── src/
+│       ├── app.ts / server.ts        # App pipeline & HTTP entry point
+│       ├── config/                   # Zod-validated env config (incl. AI providers)
+│       ├── middlewares/              # Auth/RBAC, validate, rateLimiters, error handler
+│       ├── lib/                      # llm.ts, aiInterview.ts, codeRunner, prisma, redis, mailer, audit
+│       ├── routes/                   # Consolidated /api/v1 router
+│       └── modules/                  # 23 domain modules:
+│           ├── learning-ai/          # Tutor, Debugger, Translator, SQL, Diagnoser, Roadmap
+│           ├── coach/                # AI Code Coach & Big-O profiler
+│           ├── interviews/           # Proctored video interviews & AI review
+│           ├── resumes/              # Builder, ATS analyzer, 16 AI actions, Vision OCR
+│           ├── jobs/                 # Job board, career pages & Ashby-style pipeline
+│           ├── assessments/          # Assessment lifecycle, templates & sections
+│           ├── attempts/             # Server-timed attempts & anti-cheating events
+│           ├── anti-cheating/        # Integrity telemetry & risk reporting
+│           ├── submissions/          # Code submission & sandbox dispatch
+│           ├── evaluations/          # Automated & manual grading
+│           ├── results/ & reports/   # Scorecards, rankings, skill breakdown & CSV
+│           ├── analytics/            # Redis-cached assessment & company metrics
+│           ├── problems/             # CODING/MCQ/WRITTEN question bank
+│           ├── invitations/          # Single-use email invitations
+│           ├── notes/ & notifications/
+│           ├── companies/ & dashboard/
+│           ├── payments/             # SSLCommerz checkout & IPN webhook
+│           ├── auth/ & users/        # RBAC, JWT rotation, verification & profiles
+│           └── admin/                # Platform governance & AI proctoring toggle
 │
-├── docs/                           # Architectural specifications & guides
-│   └── AUTH_AND_EMAIL.md           # Authentication & invitation deep-dive
-├── package.json                    # Root monorepo workspace scripts
-└── README.md                       # ← You are here
+├── docs/AUTH_AND_EMAIL.md            # Authentication & email lifecycle guide
+├── AI_FEATURES.md                    # Complete AI inventory + 40 planned AI features
+├── ROADMAP.md                        # 25+ platform expansion roadmap
+└── README.md                         # ← You are here
 ```
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 ### Option A — Full Monorepo Development (Recommended)
 
-Run both the frontend and backend with a single command from the root directory:
-
 ```bash
-# 1. Install dependencies across root, frontend and server
+# 1. Install dependencies across root, frontend, and server
 npm install
 
-# 2. Setup environment files
+# 2. Configure environment files
 cp server/.env.example server/.env
 cp frontend/.env.example frontend/.env.local
+# Optional: set GEMINI_API_KEY (or AI_API_KEY) in server/.env to enable live LLM responses.
+# Without an API key, all AI features run on deterministic offline fallback engines.
 
-# 3. Setup database (PostgreSQL required)
+# 3. Migrate & seed PostgreSQL
 cd server
 npm run db:migrate
 npm run db:seed
 cd ..
 
-# 4. Start both client and server concurrently
+# 4. Run frontend and backend concurrently
 npm run dev
 ```
 
-* Frontend: `http://localhost:3000`
-* Backend API: `http://localhost:5000`
-* Swagger Docs: `http://localhost:5000/api/docs`
-
----
+- **Frontend:** `http://localhost:3000`
+- **Backend API:** `http://localhost:5000`
+- **Swagger Docs:** `http://localhost:5000/api/docs`
 
 ### Option B — Docker Compose (PostgreSQL + Redis + API)
 
@@ -438,24 +547,24 @@ cp .env.example .env
 docker compose up -d
 ```
 
----
+### Demo Seed Credentials
 
-### 🔑 Demo Seed Credentials
-
-| Role | Email | Password | Access Scope |
+| Role | Default Email (`seed.ts`) | Password | Access Scope |
 | :--- | :--- | :--- | :--- |
-| **Admin** | `admin@skillgauge.local` | `Admin123!` | Full platform administration & governance |
-| **Recruiter** | `recruiter@techcorp.dev` | `Recruit123!` | Assessment, interview & candidate management |
-| **Candidate** | `candidate@skillgauge.local` | `Candid8te!` | Assessment attempts, exams, practice & resumes |
+| **Admin** | `admin@skillgauge.local` | `Admin123!` | Platform governance, AI proctoring toggle & audit logs |
+| **Recruiter** | `recruiter@techcorp.dev` | `Recruit123!` | Jobs, assessments, AI interviews & reports |
+| **Candidate** | `candidate@skillgauge.local` | `Candid8te!` | Practice, AI learning, exams, applications & resumes |
+
+> Note: `server/.env.example` overrides the seed emails with `admin@devassess.local` / `candidate@devassess.local` if copied without editing. Adjust `SEED_*` values in `server/.env` as desired.
 
 ---
 
-## 🌐 API Overview
+## API Overview
 
 - **Base URL:** `http://localhost:5000`
 - **Prefix:** `/api/v1`
 - **Auth Header:** `Authorization: Bearer <accessToken>`
-- **Standard JSON Response Envelope:**
+- **Standard Response Envelope:**
 
 ```json
 {
@@ -465,76 +574,76 @@ docker compose up -d
 }
 ```
 
-### Core API Route Groups
+### Core Route Groups
 
 | Domain | Route Prefix | Access Control | Highlights |
 | :--- | :--- | :--- | :--- |
-| **Auth** | `/api/v1/auth` | Public / Bearer | Register, login, refresh-token, verify-email, reset-password |
-| **Users** | `/api/v1/users` | Bearer | Profile update, password change, user details |
-| **Companies** | `/api/v1/companies` | Recruiter / Admin | Company profile, recruiter management, join codes |
-| **Problems** | `/api/v1/problems` | Recruiter / Admin | CRUD for Coding, MCQ, Written questions, search |
-| **Assessments**| `/api/v1/assessments` | Recruiter / Admin | Lifecycle, question mapping, duplication, settings |
-| **Invitations**| `/api/v1/invitations` | Recruiter / Candidate| Send email invites, accept/reject exam invites |
-| **Attempts** | `/api/v1/attempts` | Candidate / Recruiter| Start attempt, server timer, save answers, submit |
-| **Submissions**| `/api/v1/submissions` | Candidate / Recruiter| Code submission, execution trigger, test case logs |
-| **Evaluations**| `/api/v1/evaluations` | Recruiter / Admin | Manual written grading, automated code evaluation |
-| **Results** | `/api/v1/results` | Candidate / Recruiter| Scorecards, rankings, skill performance breakdown |
-| **Interviews** | `/api/v1/interviews` | Recruiter / Admin | Create video interviews, question banks, AI review reports |
-| **Interview Sessions** | `/api/v1/interview-sessions` | Public / Token | Candidate video interview room, telemetry, snapshots |
-| **Resumes** | `/api/v1/resumes` | Public / Guest / User| Visual resume CRUD, ATS analyzer, job match, versions |
-| **Payments** | `/api/v1/payments` | Recruiter / Admin | Packages, initiate SSLCommerz checkout, IPN webhook |
-| **Admin** | `/api/v1/admin` | Admin Only | System users, companies, revenue, audit logs |
+| **AI Learning Suite** | `/api/v1/ai-learning` | Public / Optional Auth | `status`, `tutor`, `debug`, `translate`, `sql`, `diagnose-failure`, `roadmap` |
+| **AI Code Coach** | `/api/v1/code-coach` | Public / Optional Auth | Big-O complexity profiler, readiness score & refactored code |
+| **Interviews** | `/api/v1/interviews` | Recruiter / Admin | Video interviews, bank picker, invitations, AI reports & re-review |
+| **Interview Sessions** | `/api/v1/interview-sessions` | Public / Token | Candidate room, OTP email verification, violations, snapshots & submit |
+| **Resumes & ATS** | `/api/v1/resumes` | Guest / User | Builder CRUD, versions, 6-pillar analysis, 16 AI actions, Vision OCR, URL fetch |
+| **Jobs & Applications** | `/api/v1/jobs` | Public / Candidate / Recruiter | Job board, career pages, custom forms, pipeline & invite-to-exam/interview |
+| **Auth & Users** | `/api/v1/auth`, `/api/v1/users` | Public / Bearer | Register, login, refresh rotation, verify-email, profile & password |
+| **Companies & Reports** | `/api/v1/companies` | Recruiter / Admin | Company profile, join codes, team seats & company reports |
+| **Problems** | `/api/v1/problems` | Recruiter / Admin | CODING, MCQ & WRITTEN CRUD, test cases & full-text search |
+| **Assessments** | `/api/v1/assessments` | Recruiter / Admin | Lifecycle, duplication, archive/restore, candidate compare, analytics & reports |
+| **Invitations & Attempts** | `/api/v1/invitations`, `/api/v1/attempts` | Recruiter / Candidate | Single-use invites, server-authoritative clock & anti-cheating events |
+| **Submissions & Evaluations** | `/api/v1/submissions`, `/api/v1/evaluations` | Candidate / Recruiter | Sandbox execution, automated tests & manual written grading |
+| **Results, Notes & Alerts** | `/api/v1/results`, `/api/v1/notes`, `/api/v1/notifications` | Role-scoped | Scorecards, rankings, internal recruiter notes & notification hub |
+| **Payments** | `/api/v1/payments` | Recruiter / Admin | Credit packages, SSLCommerz checkout & idempotent IPN webhook |
+| **Admin** | `/api/v1/admin` | Admin Only | Stats, users, companies, payments, audit logs & AI proctoring toggle |
 
 ---
 
-## 🧪 Sample Payloads for API Testing
+## Sample AI & Platform API Payloads
 
-### 1. Create a CODING Problem
+### 1. Ask the Socratic AI Tutor (No Spoilers)
 ```http
-POST /api/v1/problems
+POST /api/v1/ai-learning/tutor
 Content-Type: application/json
-Authorization: Bearer <recruiterAccessToken>
 ```
 ```json
 {
-  "title": "Two Sum",
-  "description": "Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.",
-  "type": "CODING",
-  "difficulty": "EASY",
-  "category": "algorithms",
-  "points": 20,
-  "timeLimit": 5,
-  "memoryLimit": 256,
-  "allowedLanguages": ["javascript", "python", "typescript"],
-  "examples": [{ "input": "[2,7,11,15], 9", "output": "[0,1]" }],
-  "testCases": [
-    { "input": "[2,7,11,15]\n9", "expectedOutput": "[0,1]", "isHidden": false, "order": 0 },
-    { "input": "[3,2,4]\n6", "expectedOutput": "[1,2]", "isHidden": true, "order": 1 }
-  ]
+  "problemTitle": "Two Sum",
+  "problemDescription": "Return indices of two numbers that add up to target.",
+  "language": "typescript",
+  "code": "function twoSum(nums: number[], target: number) {\n  for (let i = 0; i < nums.length; i++) {}\n}",
+  "topics": ["Arrays", "Hash Maps"],
+  "hintLevel": 2,
+  "history": [],
+  "userMessage": "How can I avoid a nested loop?"
 }
 ```
 
-### 2. Create an Assessment
+### 2. Analyze Complexity with AI Code Coach
 ```http
-POST /api/v1/assessments
+POST /api/v1/code-coach/analyze
 Content-Type: application/json
-Authorization: Bearer <recruiterAccessToken>
 ```
 ```json
 {
-  "title": "Full Stack Senior Screening",
-  "description": "Screening assessment covering React, Node.js, and Algorithms.",
-  "durationMinutes": 60,
-  "passingScore": 70,
-  "maxAttempts": 1,
-  "shuffleProblems": true,
-  "antiCheatingEnabled": true,
-  "showCandidateRanking": true,
-  "accessLevel": "INVITATION_ONLY"
+  "problemTitle": "Contains Duplicate",
+  "problemDescription": "Return true if any value appears at least twice in the array.",
+  "language": "javascript",
+  "code": "function containsDuplicate(nums) {\n  return new Set(nums).size !== nums.length;\n}"
 }
 ```
 
-### 3. Analyze a Resume against a Job Description
+### 3. Generate a SQLite Query from Natural Language
+```http
+POST /api/v1/ai-learning/sql
+Content-Type: application/json
+```
+```json
+{
+  "mode": "generate",
+  "prompt": "Average salary per department sorted highest first",
+  "schema": "CREATE TABLE departments (id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT, department_id INTEGER, salary INTEGER);"
+}
+```
+
+### 4. Analyze a Resume Against a Job Description (Guest Mode)
 ```http
 POST /api/v1/resumes/analyses
 Content-Type: application/json
@@ -544,12 +653,36 @@ x-guest-id: guest-browser-uuid-1234
 {
   "source": "BUILDER",
   "resumeId": "<resume-uuid>",
-  "jobDescription": "We are seeking a Full Stack Developer with React, TypeScript, Node.js, and PostgreSQL experience to build scalable web applications."
+  "jobDescription": "Seeking a Full Stack Developer experienced in React, TypeScript, Node.js, and PostgreSQL."
 }
 ```
 
 ---
 
-## 📄 License
+## Running Tests & Checks
+
+```bash
+# Backend unit tests (AI Code Coach & Learning AI suites)
+cd server && npm test
+
+# Backend & frontend type checking
+cd server && npm run typecheck
+cd frontend && npm run typecheck
+
+# Verify curated practice & MCQ question banks
+cd frontend && npm run verify:practice
+cd frontend && npm run verify:banks
+```
+
+---
+
+## Roadmap
+
+- **[`AI_FEATURES.md`](AI_FEATURES.md)** — **40 planned AI expansions** organized across assessments, conversational voice interviews, multimodal vision proctoring, learning tools, career matching, recruiter copilots, analytics, and token metering.
+- **[`ROADMAP.md`](ROADMAP.md)** — **25 strategic platform features** including live collaborative coding, WebSocket notifications, ATS integrations (Greenhouse/Lever), global Stripe/PayPal billing, and Git-repository project assessments.
+
+---
+
+## License
 
 This project is licensed under the ISC License. All rights reserved.
