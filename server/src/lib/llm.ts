@@ -28,6 +28,74 @@ export interface LlmTextResponse {
 }
 
 const GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta";
+const RETRYABLE_MODEL_STATUSES = new Set([404, 503]);
+
+function getCandidateModels(): string[] {
+  const raw = [config.ai.model, ...(config.ai.fallback_models ?? [])];
+  const models: string[] = [];
+  for (const entry of raw) {
+    if (typeof entry !== "string") continue;
+    for (const part of entry.split(",")) {
+      const trimmed = part.trim();
+      if (trimmed && !models.includes(trimmed)) {
+        models.push(trimmed);
+      }
+    }
+  }
+  return models;
+}
+
+function sanitizeErrorMessage(raw: string, apiKey?: string | null): string {
+  let msg = raw;
+  if (apiKey && apiKey.length >= 6) {
+    msg = msg.split(apiKey).join("[REDACTED]");
+  }
+  msg = msg
+    .replace(/AIza[A-Za-z0-9_-]+/g, "[REDACTED]")
+    .replace(/AQ\.[A-Za-z0-9._-]+/g, "[REDACTED]")
+    .replace(/sk-[A-Za-z0-9_-]+/g, "[REDACTED]")
+    .replace(/(key=)[^&\s"']+/gi, "$1[REDACTED]")
+    .replace(/(Bearer\s+)\S+/gi, "$1[REDACTED]")
+    .replace(/(x-goog-api-key["']?\s*[:=]\s*["']?)\S+/gi, "$1[REDACTED]")
+    .replace(/\s+/g, " ")
+    .trim();
+  return msg.length > 300 ? `${msg.slice(0, 297)}...` : msg;
+}
+
+function extractLlmErrorInfo(
+  error: unknown,
+  apiKey?: string | null,
+): { status?: number; code?: string; message: string } {
+  const errObj = error as {
+    response?: {
+      status?: unknown;
+      data?: { error?: { message?: unknown }; message?: unknown };
+    };
+    code?: unknown;
+    message?: unknown;
+  } | null;
+
+  const status =
+    typeof errObj?.response?.status === "number" ? errObj.response.status : undefined;
+  const code = typeof errObj?.code === "string" ? errObj.code : undefined;
+
+  const apiMessage =
+    typeof errObj?.response?.data?.error?.message === "string"
+      ? errObj.response.data.error.message
+      : typeof errObj?.response?.data?.message === "string"
+        ? errObj.response.data.message
+        : typeof errObj?.message === "string"
+          ? errObj.message
+          : error instanceof Error
+            ? error.message
+            : String(error);
+
+  return {
+    status,
+    code,
+    message: sanitizeErrorMessage(apiMessage || "Unknown LLM error", apiKey),
+  };
+}
 
 /** Strips optional ```json ... ``` fences from model responses before JSON.parse. */
 export function parseJsonFromModelText<T = Record<string, unknown>>(raw: string): T | null {
@@ -71,7 +139,7 @@ function normalizeHistory(history?: LlmMessage[]): LlmMessage[] {
   return merged;
 }
 
-async function callGemini(req: LlmTextRequest): Promise<string | null> {
+async function callGemini(req: LlmTextRequest, model: string): Promise<string | null> {
   if (!config.ai.api_key) return null;
   const userParts: Array<Record<string, unknown>> = [{ text: req.userPrompt }];
   if (req.imageBase64) {
@@ -103,7 +171,7 @@ async function callGemini(req: LlmTextRequest): Promise<string | null> {
   if (req.maxTokens) generationConfig.maxOutputTokens = req.maxTokens;
   if (req.jsonMode) generationConfig.responseMimeType = "application/json";
 
-  const url = `${GEMINI_BASE_URL}/models/${encodeURIComponent(config.ai.model)}:generateContent`;
+  const url = `${GEMINI_BASE_URL}/models/${encodeURIComponent(model)}:generateContent`;
   const response = await axios.post(
     url,
     {
@@ -129,7 +197,7 @@ async function callGemini(req: LlmTextRequest): Promise<string | null> {
   return text || null;
 }
 
-async function callOpenAiCompatible(req: LlmTextRequest): Promise<string | null> {
+async function callOpenAiCompatible(req: LlmTextRequest, model: string): Promise<string | null> {
   if (!config.ai.api_key) return null;
   const userContent: unknown = req.imageBase64
     ? [
@@ -153,7 +221,7 @@ async function callOpenAiCompatible(req: LlmTextRequest): Promise<string | null>
   ];
 
   const body: Record<string, unknown> = {
-    model: config.ai.model,
+    model,
     temperature: req.temperature ?? 0.2,
     messages,
   };
@@ -179,16 +247,45 @@ async function callOpenAiCompatible(req: LlmTextRequest): Promise<string | null>
 export async function callLlmText(req: LlmTextRequest): Promise<LlmTextResponse | null> {
   if (!config.ai.enabled || !config.ai.api_key) return null;
   const provider = config.ai.provider;
-  try {
-    const text =
-      provider === "gemini"
-        ? await callGemini(req)
-        : await callOpenAiCompatible(req);
-    if (!text) return null;
-    return { text, provider };
-  } catch {
-    return null;
+  const models = getCandidateModels();
+  if (models.length === 0) return null;
+
+  for (let i = 0; i < models.length; i++) {
+    const model = models[i]!;
+    const hasFallback = i < models.length - 1;
+    try {
+      const text =
+        provider === "gemini"
+          ? await callGemini(req, model)
+          : await callOpenAiCompatible(req, model);
+      if (!text) return null;
+      return { text, provider };
+    } catch (error) {
+      const errorInfo = extractLlmErrorInfo(error, config.ai.api_key);
+      const shouldRetry =
+        hasFallback &&
+        errorInfo.status !== undefined &&
+        RETRYABLE_MODEL_STATUSES.has(errorInfo.status);
+      const nextModel = shouldRetry ? models[i + 1] : undefined;
+
+      console.warn(
+        JSON.stringify({
+          level: "warn",
+          msg: "llm.request_failed",
+          provider,
+          model,
+          status: errorInfo.status ?? null,
+          ...(errorInfo.code ? { code: errorInfo.code } : {}),
+          message: errorInfo.message,
+          ...(nextModel ? { nextModel } : {}),
+        }),
+      );
+
+      if (!shouldRetry) return null;
+    }
   }
+
+  return null;
 }
 
 /** Calls the configured LLM in JSON mode and parses the returned object safely. */

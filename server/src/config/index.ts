@@ -45,7 +45,7 @@ const envSchema = z.object({
   // ---- AI provider config (Gemini or OpenAI-compatible; falls back to built-in engines) ----
   AI_PROVIDER: z.enum(["auto", "gemini", "openai"]).default("auto"),
   GEMINI_API_KEY: z.string().optional(),
-  GEMINI_MODEL: z.string().default("gemini-2.5-flash"),
+  GEMINI_MODEL: z.string().default("gemini-3.1-flash-lite"),
   AI_API_KEY: z.string().optional(),
   AI_BASE_URL: z.preprocess(
     (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
@@ -140,10 +140,21 @@ export default {
       provider === "gemini"
         ? (env.GEMINI_API_KEY || env.AI_API_KEY || null)
         : (env.AI_API_KEY || null);
-    const model =
+    const rawModel =
       provider === "gemini"
         ? (process.env.GEMINI_MODEL || (process.env.AI_MODEL && !process.env.AI_MODEL.startsWith("gpt-") ? process.env.AI_MODEL : env.GEMINI_MODEL))
         : env.AI_MODEL;
+    const parsedModels = Array.from(
+      new Set(
+        rawModel
+          .split(",")
+          .map((m) => m.trim())
+          .filter(Boolean),
+      ),
+    );
+    const model =
+      parsedModels[0] ?? (provider === "gemini" ? "gemini-3.1-flash-lite" : "gpt-4o-mini");
+    const fallbackModels = parsedModels.slice(1);
     return {
       /** The LLM provider is used only when a key is present and AI_ENABLED !== "false". */
       enabled: Boolean(apiKey) && env.AI_ENABLED,
@@ -151,6 +162,7 @@ export default {
       api_key: apiKey,
       base_url: env.AI_BASE_URL.replace(/\/+$/, ""),
       model,
+      fallback_models: fallbackModels,
       timeout_ms: env.AI_TIMEOUT_MS,
     };
   })(),
