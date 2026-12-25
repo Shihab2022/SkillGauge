@@ -822,8 +822,10 @@ export function InterviewRunner({ token, start, proctor, onViolation, onComplete
                       ) : (
                         <span className="text-amber-600">No Face Detected</span>
                       )
+                    ) : proctor.faceDetectionStatus === "unsupported" ? (
+                      <span className="text-muted-foreground">Unsupported</span>
                     ) : (
-                      "Active"
+                      "Soft Telemetry"
                     )}
                   </span>
                 </div>

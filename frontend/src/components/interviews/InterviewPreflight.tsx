@@ -36,6 +36,7 @@ export interface InterviewProctor {
   micLevel: number;
   faceCount: number | null;
   faceDetectorAvailable: boolean;
+  faceDetectionStatus?: "idle" | "active" | "unsupported";
   inFullscreen: boolean;
   tracking: boolean;
   start: () => Promise<boolean>;
@@ -51,6 +52,8 @@ export interface InterviewProctor {
     noiseSamples: number;
     poorLightingSamples: number;
     micLevelAverage: number;
+    faceDetectionStatus?: "idle" | "active" | "unsupported";
+    motionSamples?: number;
   };
   resetTelemetry: () => void;
   getStream: () => MediaStream | null;
@@ -344,7 +347,11 @@ export function InterviewPreflight({ info, proctor, starting, onStart }: Props) 
                     AI Face Proctoring
                   </span>
                   <span className="text-xs text-muted-foreground">
-                    {proctor.faceDetectorAvailable ? "Hardware API" : "Vision Heuristic"}
+                    {proctor.faceDetectorAvailable
+                      ? "Hardware API"
+                      : proctor.faceDetectionStatus === "unsupported"
+                        ? "Unsupported"
+                        : "Soft Telemetry"}
                   </span>
                 </div>
 

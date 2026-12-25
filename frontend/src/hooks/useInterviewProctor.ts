@@ -8,9 +8,10 @@ import type { InterviewViolationType } from "@/lib/types";
  *
  * Everything here runs in the candidate's browser:
  *   • camera + microphone acquisition and a live mic level meter,
- *   • face detection via the native `FaceDetector` API (Chrome) with a
- *     motion/brightness fallback, used to catch a second person or a second
- *     device being held up in front of the camera,
+ *   • face detection via the native `FaceDetector` API (when supported by
+ *     the browser), used to catch a second person or a second device being
+ *     held up in front of the camera; when unsupported, face detection is
+ *     marked `"unsupported"` and only soft brightness/motion telemetry is recorded,
  *   • ambient-noise detection from the Web Audio analyser,
  *   • full-screen enforcement and tab/window switching,
  *   • evidence snapshots (small JPEGs) for the AI report.
@@ -36,9 +37,12 @@ export interface ProctorTelemetry {
   noiseSamples: number;
   poorLightingSamples: number;
   micLevelAverage: number;
+  faceDetectionStatus: FaceDetectionStatus;
+  motionSamples: number;
 }
 
 export type MediaStatus = "idle" | "requesting" | "ready" | "denied" | "unsupported";
+export type FaceDetectionStatus = "idle" | "active" | "unsupported";
 
 interface Options {
   /** Only while the interview is actually running. */
@@ -130,6 +134,7 @@ export function useInterviewProctor(options: Options) {
     deviceSamples: 0,
     noiseSamples: 0,
     poorLightingSamples: 0,
+    motionSamples: 0,
     micLevelSum: 0,
     micLevelCount: 0,
     noFaceSinceMs: 0,
@@ -276,6 +281,8 @@ export function useInterviewProctor(options: Options) {
       micLevelAverage: stats.micLevelCount
         ? Math.round((stats.micLevelSum / stats.micLevelCount) * 100) / 100
         : 0,
+      faceDetectionStatus: faceDetectionStatusRef.current,
+      motionSamples: stats.motionSamples,
     };
   }, []);
 
@@ -288,6 +295,7 @@ export function useInterviewProctor(options: Options) {
       deviceSamples: 0,
       noiseSamples: 0,
       poorLightingSamples: 0,
+      motionSamples: 0,
       micLevelSum: 0,
       micLevelCount: 0,
     };
@@ -295,6 +303,8 @@ export function useInterviewProctor(options: Options) {
 
 
   const [faceDetectorAvailable, setFaceDetectorAvailable] = useState(false);
+  const [faceDetectionStatus, setFaceDetectionStatus] = useState<FaceDetectionStatus>("idle");
+  const faceDetectionStatusRef = useRef<FaceDetectionStatus>("idle");
 
   /* -------------------------------------------------- proctoring loop */
 
@@ -305,10 +315,14 @@ export function useInterviewProctor(options: Options) {
     let sampleTimer: ReturnType<typeof setInterval> | null = null;
     let noiseSinceMs = 0;
 
-    setFaceDetectorAvailable(
+    const hasFaceDetector =
       typeof window !== "undefined" &&
-        typeof (window as unknown as { FaceDetector?: unknown }).FaceDetector === "function",
-    );
+      typeof (window as unknown as { FaceDetector?: unknown }).FaceDetector === "function";
+    let faceDetectorSupported = hasFaceDetector;
+    setFaceDetectorAvailable(hasFaceDetector);
+    const initialFaceStatus: FaceDetectionStatus = hasFaceDetector ? "active" : "unsupported";
+    faceDetectionStatusRef.current = initialFaceStatus;
+    setFaceDetectionStatus(initialFaceStatus);
 
     const analyseFrame = async () => {
       const video = videoRef.current;
@@ -371,9 +385,18 @@ export function useInterviewProctor(options: Options) {
         motion = diff / grayscale.length;
       }
       previousFrame.current = { data: grayscale, at: Date.now() };
-      if (motion > 18) countersRef.lastMotionAtMs = Date.now();
+      if (motion > 18) {
+        countersRef.lastMotionAtMs = Date.now();
+        countersRef.motionSamples += 1;
+      }
 
       // --- face detection (Chrome/Android `FaceDetector`) -----------------
+      if (!faceDetectorSupported) {
+        // Motion-only fallback cannot distinguish normal head movement from a
+        // second device — keep recording soft telemetry and never emit DEVICE_DETECTED.
+        countersRef.noFaceSinceMs = 0;
+        return;
+      }
       try {
         const faces = await detectFaces(video);
         if (cancelled) return;
@@ -409,22 +432,16 @@ export function useInterviewProctor(options: Options) {
           countersRef.noFaceSinceMs = 0;
         }
       } catch {
-        // No FaceDetector in this browser: fall back to the motion heuristic so
-        // requirement 8 (device use on camera) still has some coverage.
-        const withoutFaceFor = countersRef.noFaceSinceMs || Date.now();
-        if (!countersRef.noFaceSinceMs) {
-          countersRef.noFaceSinceMs = Date.now();
-          return;
-        }
-        const lookingAtMotion = Date.now() - countersRef.lastMotionAtMs < 1200;
-        if (Date.now() - withoutFaceFor >= DEVICE_ABSENCE_SECONDS * 1000 && lookingAtMotion) {
-          countersRef.deviceSamples += 1;
-          emit(
-            "DEVICE_DETECTED",
-            "An object or second device was detected in front of the camera",
-            { detector: "motion", seconds: Math.round((Date.now() - withoutFaceFor) / 1000) },
-          );
-        }
+        if (cancelled) return;
+        // FaceDetector is unavailable or rejected at runtime (Firefox, Safari,
+        // or desktop Chrome without experimental flags). Mark unsupported and
+        // log soft telemetry only — never emit DEVICE_DETECTED from motion.
+        faceDetectorSupported = false;
+        faceDetectionStatusRef.current = "unsupported";
+        countersRef.noFaceSinceMs = 0;
+        setFaceDetectorAvailable(false);
+        setFaceDetectionStatus("unsupported");
+        setFaceCount(null);
       }
     };
 
@@ -492,6 +509,7 @@ export function useInterviewProctor(options: Options) {
     micLevel,
     faceCount,
     faceDetectorAvailable,
+    faceDetectionStatus,
     inFullscreen,
     tracking,
     start,
